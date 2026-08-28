@@ -1,0 +1,25 @@
+# Core numerical stack
+numpy>=1.26,<2.0
+pandas>=2.0
+scipy
+
+# Visualization
+matplotlib
+seaborn
+
+# Machine learning
+scikit-learn
+
+# Econometrics / causal inference
+pyfixest
+econml
+causalpy
+
+# Notebooks
+jupyter
+ipykernel
+
+# Utilities
+tqdm
+joblib
+statsmodels
