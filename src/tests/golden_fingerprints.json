@@ -1,0 +1,15 @@
+{
+  "_comment": "Golden population fingerprints (Implementation_Guide.md 2.6, T1). SHA1 of y0 then y1 as little-endian float64, at each world's own seed. A change here means the realized population changed while the declared parameters may not have: every cached result keyed on those parameters is now a stale hit. Regenerate ONLY as a deliberate act, in the same commit as the change that moved it. If these break after an environment upgrade, check the recorded versions first: the ppf implementations are the fragile input.",
+  "versions": {
+    "python": "3.13.2",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1"
+  },
+  "fingerprints": {
+    "N": "234e6dcc6aec4913f1c0ba96add824e46ce516fe",
+    "P": "93ea37350723d00f4bf12d2bd47f1ac5941bddd0",
+    "G": "9350606c305bb5bd40e02169fee585ab51363a08",
+    "Em": "932b271a7261022285c50e5b6be86ae75b7a23ac",
+    "Ea": "65c089638b3fcec651af6161eeea6f5c9ab56d01"
+  }
+}
