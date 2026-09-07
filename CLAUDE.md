@@ -10,9 +10,37 @@
 ├── logic/                 # All Python modules and classes
 │   ├── __init__.py
 │   ├── data_io.py         # Load/save helpers
-│   └── preprocessing.py   # Data preprocessing logic
+│   ├── preprocessing.py   # Data preprocessing logic
+│   └── simulation/        # Design-based simulation (Implementation_Guide §1-2)
+│       ├── enums.py       # Family, Link, ActionGroup
+│       ├── specs.py       # Geometry, Covariate, Outcome, Coupling, WorldSpec
+│       ├── index.py       # Stage 1: the deterministic row index
+│       ├── stages.py      # Stages 2-5a: covariate, predictor, effects, means
+│       ├── coupling.py    # Stage 5b: the copula and the marginals
+│       ├── population.py  # The frozen population and its frames
+│       ├── oracle.py      # Oracle quantities (tau_fp, S2_tau, link_r2, ...)
+│       ├── validation.py  # Fail-fast spec checks and post-build invariants
+│       ├── world_builder.py  # WorldBuilder.build / .fingerprint
+│       ├── worlds.py     # The five Part I worlds, as data
+│       ├── assignment.py # The six assignment mechanisms
+│       ├── trial.py      # Switching equation, trial frame, replication
+│       ├── glm.py        # IRLS with an explicit link (§3.6.5)
+│       ├── rungs.py      # Working models: which GLM in which world
+│       ├── estimators.py # EstimatorFit, DiM, Lin, the psi interface
+│       ├── gob.py        # Arm-wise outcome regression + calibration
+│       ├── variance.py   # sandwich_se, psi_se (the §4 menu comes later)
+│       └── fixed_points.py  # F1-F4, run before any result is read
+│   └── viz/               # Chart style only; computes nothing
+│       └── style.py       # Palette, rcParams, direct-label helper
 ├── notebooks/             # Illustration and exploratory notebooks
+│   ├── world_builder_workshop.ipynb  # Guided tour of logic/simulation
+│   ├── assignment_mechanisms_workshop.ipynb  # The six designs, per world
+│   └── estimators_workshop.ipynb  # DiM, Lin, GOB, psi, the fixed points
 ├── src/                   # Scripts and entrypoints
+│   └── tests/             # Pytest suite (run: pytest src/tests)
+│       └── golden_fingerprints.json  # T1: committed population hashes
+├── conftest.py            # Puts the repo root on sys.path for tests
+├── pytest.ini             # Test paths and the `slow` marker
 ├── requirements.txt
 ├── CLAUDE.md
 └── .gitignore
@@ -23,7 +51,7 @@
 - **`logic/`** — All Python modules and classes live here. One responsibility per file. This is the only place where reusable code should be written or imported from.
 - **`data/`** — All data sources and flat files (CSV, JSON, parquet, Excel, etc.). Never version-control raw data files; only `.gitkeep` is committed.
 - **`notebooks/`** — Illustration and exploratory notebooks only. Notebooks must not define reusable logic — import from `logic/` instead.
-- **`src/`** — Top-level scripts and entrypoints that orchestrate logic modules.
+- **`src/`** — Top-level scripts and entrypoints that orchestrate logic modules. Tests live in `src/tests/` and run with `pytest src/tests` from the repo root.
 
 ## Setup
 ```bash
