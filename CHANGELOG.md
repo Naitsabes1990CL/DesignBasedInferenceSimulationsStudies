@@ -64,3 +64,32 @@ independent random draws it makes.
   (fixed point F1), analytic against empirical window probabilities for
   every design and `m`, balance, opposite pods, SB-R with one zone being
   identical to SB-N, and the independent-draw counts.
+
+## feature/estimators — HT, variance bounds, inference
+
+**Objective.** Estimate the global effect with a single Horvitz–Thompson
+estimator under every design, attach a conservative design-based
+variance to each design, and provide both of Bojinov's inference routes.
+
+**Changes.**
+- Added `logic/estimators/`:
+  - `ht.py`: block sums, window indicators, HT weights and
+    `ht_estimate`, all batched over assignments.
+  - `variance.py`: the Neyman bound on block totals (CR, CL); Bojinov's
+    `σ̂²_U2` per block (SB-N, SB-R), with the `m = 0` analogue; and a
+    new **SB-P bound**. Conditional on the pod split, SB-P is one
+    switchback on the contrast series `Z_t`, so `σ̂²_U2(Z)` applies.
+    This closes open item 1 of the spec.
+  - `inference.py`: `z_test`, the `RandomizationBank` of redraws, the
+    FRT p-value, and the CI by test inversion. The FRT is linear in
+    every quantity, so one matrix product per batch serves every `τ₀`
+    on the grid.
+- Smoke test extended to run HT, the variance bound, the z-test and the
+  FRT for every design.
+- Tests: `src/tests/test_estimators.py`:
+  - F2: HT is exactly unbiased over all 16 SB-N paths.
+  - F3: `E[σ̂²_U2] ≥ Var`, exactly.
+  - Unbiasedness and conservative bounds for all five designs without
+    spillover.
+  - FRT size under the sharp null.
+  - The inverted CI's coverage and width.

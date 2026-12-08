@@ -18,6 +18,14 @@ import numpy as np
 
 from logic.designs import DESIGN_CODES, ZONED_CODES, make_design
 from logic.dgp import build_world, global_effect, response
+from logic.estimators import (
+    RandomizationBank,
+    block_sums,
+    frt_pvalue,
+    ht_estimate,
+    variance_bound,
+    z_test,
+)
 
 T, M, G, THETA = 28, 1, 2, 0.5
 
@@ -47,6 +55,27 @@ def smoke_designs(worlds: dict) -> list:
     return designs
 
 
+def smoke_estimators(worlds: dict, designs: list) -> dict:
+    """HT, variance bound, z-test and FRT for every design, once each."""
+    world = worlds["H"]
+    rng = np.random.default_rng(1)
+    p_values = {}
+    for design in designs:
+        paths = design.draw_blocks(rng, 3)
+        y = response(world, paths[:, design.block_of_flight, :]).outcome(
+            world.baseline, THETA)
+        sums = block_sums(design, y)
+        estimate = ht_estimate(design, paths, sums)
+        variance = variance_bound(design, paths, sums)
+        assert np.all(np.isfinite(estimate)) and np.all(variance > 0)
+        p_z, _, _ = z_test(estimate, variance)
+        bank = RandomizationBank.draw(design, rng, 49, world.decay)
+        p_frt = frt_pvalue(estimate, bank.redrawn_estimates(sums))
+        assert np.all((0 < p_frt) & (p_frt <= 1)) and np.all(p_z <= 1)
+        p_values[design.name] = round(float(p_z[0]), 3)
+    return p_values
+
+
 def main() -> int:
     """Run each layer in order; report and stop at the first failure."""
     start = time.perf_counter()
@@ -54,6 +83,8 @@ def main() -> int:
     print(f"[ok] dgp: worlds {list(worlds)}, T={T}, m={M}")
     designs = smoke_designs(worlds)
     print(f"[ok] designs: {[d.name for d in designs]}")
+    p_values = smoke_estimators(worlds, designs)
+    print(f"[ok] estimators: z-test p-values {p_values}")
     print(f"smoke test passed in {time.perf_counter() - start:.1f}s")
     return 0
 
