@@ -92,3 +92,28 @@ def build_network(spec: NetworkSpec) -> Network:
     for array in (route_of_flight, sizes, incidence, weights):
         array.setflags(write=False)
     return Network(spec, route_of_flight, sizes, incidence, weights)
+
+
+def group_sums(y: np.ndarray, group: np.ndarray, n_groups: int
+               ) -> np.ndarray:
+    """Sum the flight axis (``-2``) of ``y`` within groups.
+
+    Flights are stored sorted by route and by contiguous zone, so the
+    common case is a segmented sum (`np.add.reduceat`), far cheaper than
+    a dense membership product; unsorted groups (scrambled zones) fall
+    back to the product.
+
+    Args:
+        y: ``(..., n_flights, T)`` values.
+        group: Group index of each flight.
+        n_groups: Number of groups; every group must be non-empty.
+
+    Returns:
+        ``(..., n_groups, T)`` sums.
+    """
+    if np.all(np.diff(group) >= 0):
+        starts = np.searchsorted(group, np.arange(n_groups))
+        return np.add.reduceat(np.asarray(y, dtype=float), starts, axis=-2)
+    membership = (group[None, :] == np.arange(n_groups)[:, None])
+    return np.einsum("...nt,bn->...bt", y, membership.astype(float))
+

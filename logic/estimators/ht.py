@@ -16,6 +16,7 @@ from __future__ import annotations
 import numpy as np
 
 from ..designs.base import Design
+from ..dgp.network import group_sums
 
 
 def block_sums(design: Design, y: np.ndarray) -> np.ndarray:
@@ -28,9 +29,7 @@ def block_sums(design: Design, y: np.ndarray) -> np.ndarray:
     Returns:
         ``(..., n_blocks, T)`` block sums.
     """
-    membership = (design.block_of_flight[None, :]
-                  == np.arange(design.n_blocks)[:, None]).astype(float)
-    return np.einsum("...nt,bn->...bt", y, membership)
+    return group_sums(y, design.block_of_flight, design.n_blocks)
 
 
 def window_indicators(paths: np.ndarray, m: int

@@ -25,7 +25,7 @@ from scipy.signal import lfilter
 
 from .builder import Population
 from .effects import carryover_weights, truncation_factor
-from .network import Network
+from .network import Network, group_sums
 from .specs import CarryoverRegime
 
 
@@ -63,7 +63,7 @@ def spillover_shares(network: Network, w: np.ndarray
     wf = np.asarray(w, dtype=float)
     route = network.route_of_flight
     sizes = network.flights_per_route.astype(float)[:, None]
-    route_sum = np.einsum("...nt,rn->...rt", wf, network.incidence)
+    route_sum = group_sums(wf, route, network.n_routes)
     others = (route_sum[..., route, :] - wf) / (sizes[route] - 1.0)
     neighbour = np.einsum("rq,...qt->...rt", network.neighbour_weights,
                           route_sum / sizes)

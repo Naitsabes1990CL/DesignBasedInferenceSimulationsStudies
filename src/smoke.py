@@ -26,6 +26,7 @@ from logic.estimators import (
     variance_bound,
     z_test,
 )
+from logic.experiments import Cell, RunSettings, all_cells, run_cell
 
 T, M, G, THETA = 28, 1, 2, 0.5
 
@@ -76,6 +77,20 @@ def smoke_estimators(worlds: dict, designs: list) -> dict:
     return p_values
 
 
+def smoke_experiments() -> dict:
+    """Run one small cell of every design through the runner."""
+    settings = RunSettings(thetas=(0.0, 0.3), n_reps=20, n_bank=49,
+                           n_ci=4, batch_size=10)
+    assert len(all_cells()) == 1128
+    sizes = {}
+    for code in DESIGN_CODES:
+        g = G if code in ZONED_CODES else 1
+        frame = run_cell(Cell("A", "H", M, T, code, g), settings)
+        assert len(frame) == 40 and frame["estimate"].notna().all()
+        sizes[frame["design_name"].iloc[0]] = len(frame)
+    return sizes
+
+
 def main() -> int:
     """Run each layer in order; report and stop at the first failure."""
     start = time.perf_counter()
@@ -85,6 +100,8 @@ def main() -> int:
     print(f"[ok] designs: {[d.name for d in designs]}")
     p_values = smoke_estimators(worlds, designs)
     print(f"[ok] estimators: z-test p-values {p_values}")
+    sizes = smoke_experiments()
+    print(f"[ok] experiments: rows per cell {sizes}")
     print(f"smoke test passed in {time.perf_counter() - start:.1f}s")
     return 0
 

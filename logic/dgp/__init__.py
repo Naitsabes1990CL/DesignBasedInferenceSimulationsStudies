@@ -9,7 +9,7 @@ path, through `response`.
 
 from .builder import Population, build_population
 from .effects import carryover_weights, resolve_decay, truncation_factor
-from .network import Network, build_network, neighbour_matrix
+from .network import Network, build_network, group_sums, neighbour_matrix
 from .outcomes import (
     Response,
     global_effect,
@@ -50,6 +50,7 @@ __all__ = [
     "carryover_weights",
     "crossing_share",
     "global_effect",
+    "group_sums",
     "make_partition",
     "neighbour_matrix",
     "observed_outcome",

@@ -77,18 +77,26 @@ def own_exposure_sums(design: Design, paths: np.ndarray, decay: float
 class RandomizationBank:
     """``I`` redraws of a design, prepared for many FRTs.
 
+    For time-invariant designs (CR, CL) the HT weight of a block is the
+    same on every day ``t >= m``, so the bank stores one weight per block
+    and works on block *totals*. That cuts CR's bank from
+    ``I × N·T`` to ``I × N`` numbers.
+
     Attributes:
         design: The design redrawn.
-        weights: ``(I, n_blocks · T)`` HT weights of each redraw.
+        weights: ``(I, n_blocks · T)`` HT weights of each redraw, or
+            ``(I, n_blocks)`` when ``collapsed``.
         self_exposure: ``(I,)`` ``c_i``: HT of each redraw's own exposure
             under that redraw.
         decay: Carryover decay of the hypothesis model.
+        collapsed: Whether weights act on block totals over ``t >= m``.
     """
 
     design: Design
     weights: np.ndarray
     self_exposure: np.ndarray
     decay: float
+    collapsed: bool = False
 
     @classmethod
     def draw(cls, design: Design, rng: np.random.Generator,
@@ -108,6 +116,9 @@ class RandomizationBank:
         weights = ht_weights(design, paths)
         exposure = own_exposure_sums(design, paths, decay)
         self_exposure = np.sum(weights * exposure, axis=(-2, -1))
+        if design.time_invariant:
+            return cls(design, weights[..., design.m], self_exposure,
+                       decay, collapsed=True)
         return cls(design, weights.reshape(n_draws, -1), self_exposure,
                    decay)
 
@@ -125,7 +136,10 @@ class RandomizationBank:
         Returns:
             ``(R, I)`` redrawn estimates.
         """
-        flat = sums.reshape(sums.shape[0], -1)
+        if self.collapsed:
+            flat = sums[..., self.design.m:].sum(axis=-1)
+        else:
+            flat = sums.reshape(sums.shape[0], -1)
         return flat @ self.weights.T
 
 

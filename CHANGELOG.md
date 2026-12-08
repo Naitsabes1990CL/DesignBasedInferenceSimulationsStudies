@@ -93,3 +93,41 @@ variance to each design, and provide both of Bojinov's inference routes.
     spillover.
   - FRT size under the sharp null.
   - The inverted CI's coverage and width.
+
+## feature/experiments — Monte Carlo engine
+
+**Objective.** Turn the DGP, designs and estimators into a Monte Carlo
+study: inject effect sizes into frozen worlds, know the truth and the
+expected bias of every design, lay out the grid, and run cells in
+parallel.
+
+**Changes.**
+- Added `logic/experiments/`:
+  - `injection.py`: outcomes are linear in `θ`, so each assignment is
+    pushed through the outcome model once (`base_sums`, `unit_sums`).
+    Every effect size then reuses it, which gives common random numbers
+    along each power curve.
+  - `oracle.py`: the estimand and its visible part, plus a closed-form
+    expected bias for every design under the finite regime:
+    - CR: `−(γ̄+κ̄)·N/(N−1)`
+    - CL and SB-P: `−κ̄·x·G/(G−1)`
+    - SB-R: `−κ̄·x`
+    - SB-N: `0`
+  - `grid.py`: `Cell` and the three blocks. Block A has 528 cells
+    (spillover × zones), block B has 480 (autocorrelation scenarios)
+    and block C has 120 (autoregressive carryover), 1,128 in total.
+  - `runner.py`: `run_cell`, which runs every replication × effect size
+    through HT, the variance bound, the z-test, the FRT p-value and the
+    inverted FRT CI; and `run_grid`, which runs cells in parallel with
+    joblib and applies an optional per-cell reduction. Seeds are keyed
+    so that worlds C and H see identical assignments.
+- Performance:
+  - `RandomizationBank` collapses CR and CL onto block totals.
+  - `group_sums` (in `dgp/network.py`) replaces the dense block-sum
+    products with segmented sums.
+- Smoke test runs one small cell per design through the runner.
+- Tests: `src/tests/test_experiments.py`:
+  - F4–F6: Monte Carlo bias matches the closed form for 10 design
+    variants, with spillover on and off.
+  - Only SB-N is unbiased.
+  - Grid sizes, runner output, and common assignments across worlds.
