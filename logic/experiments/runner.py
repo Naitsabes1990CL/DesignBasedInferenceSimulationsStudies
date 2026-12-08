@@ -48,7 +48,9 @@ class RunSettings:
     """How much Monte Carlo to spend per cell.
 
     Attributes:
-        thetas: Effect sizes injected into every assignment.
+        thetas: Effect sizes injected into every assignment. The pilot
+            set the range: switchbacks reach high power by 0.3, while
+            the cluster designs need up to about 1.
         n_reps: Assignments drawn per cell (``R``).
         n_bank: Redraws in the FRT bank (``I``).
         n_ci: Replications that also get the inverted FRT interval.
@@ -57,7 +59,8 @@ class RunSettings:
         seed: Root seed of the whole study.
     """
 
-    thetas: tuple[float, ...] = (0.0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.45, 0.6)
+    thetas: tuple[float, ...] = (0.0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.45,
+                                 0.6, 0.8, 1.0, 1.25)
     n_reps: int = 1000
     n_bank: int = 999
     n_ci: int = 200

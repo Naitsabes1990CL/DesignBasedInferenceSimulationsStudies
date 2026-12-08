@@ -131,3 +131,37 @@ parallel.
     variants, with spillover on and off.
   - Only SB-N is unbiased.
   - Grid sizes, runner output, and common assignments across worlds.
+
+## feature/analysis — Type I error, power, sample size
+
+**Objective.** Turn replications into the study's answers: bias, the
+honesty of each standard error, Type I error, power, the horizon needed
+for 80 % power, and the minimum detectable effect. Also add the entry
+point that runs the grid.
+
+**Changes.**
+- Added `logic/analysis/`:
+  - `metrics.py`: `summarize` gives one row per cell and effect size,
+    with bias (and its Monte Carlo SE), RMSE, the oracle design SD,
+    mean SE and SE ratio, rejection rates for both tests, coverage and
+    width of both intervals. Also `binomial_band` and `relative_bias`.
+  - `power.py`: `type_one_error` (labels which null each rate is a size
+    for: in world H the FRT's sharp null is false), `power_curves`, and
+    `size_adjusted` (flags tests that over-reject).
+  - `sample_size.py`: `required_horizon` (T₈₀, interpolated on `log T`)
+    and `minimum_detectable_effect` (interpolated in `θ`). Both have
+    censoring flags.
+- `logic/data_io.py`: CSV `save` and `load` under `data/results`
+  (there is no parquet engine in the environment).
+- `src/run_study.py`: CLI that runs blocks A–C in parallel, reduces each
+  cell in its worker, and writes `summary_<block>.csv`. `--pilot` runs a
+  quick R = 50 pass.
+- Effect grid widened to `θ ≤ 1.25` after the pilot. Switchbacks reach
+  high power by `θ ≈ 0.3`, but the cluster designs need about `θ ≈ 1`.
+- `.gitignore`: everything under `data/` except `.gitkeep`, per
+  CLAUDE.md.
+- Smoke test now summarizes the runner output and reads sizes,
+  horizons and MDEs from it.
+- Tests: `src/tests/test_analysis.py` covers summaries, the conservative
+  SE ratio and coverage, monotone power, null labels, T₈₀ and MDE
+  interpolation and censoring, and the CSV round trip.

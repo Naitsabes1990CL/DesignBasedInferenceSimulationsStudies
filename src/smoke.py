@@ -15,6 +15,7 @@ import sys
 import time
 
 import numpy as np
+import pandas as pd
 
 from logic.designs import DESIGN_CODES, ZONED_CODES, make_design
 from logic.dgp import build_world, global_effect, response
@@ -25,6 +26,12 @@ from logic.estimators import (
     ht_estimate,
     variance_bound,
     z_test,
+)
+from logic.analysis import (
+    minimum_detectable_effect,
+    required_horizon,
+    summarize,
+    type_one_error,
 )
 from logic.experiments import Cell, RunSettings, all_cells, run_cell
 
@@ -77,18 +84,31 @@ def smoke_estimators(worlds: dict, designs: list) -> dict:
     return p_values
 
 
-def smoke_experiments() -> dict:
+def smoke_experiments() -> list:
     """Run one small cell of every design through the runner."""
     settings = RunSettings(thetas=(0.0, 0.3), n_reps=20, n_bank=49,
                            n_ci=4, batch_size=10)
     assert len(all_cells()) == 1128
-    sizes = {}
+    frames = []
     for code in DESIGN_CODES:
         g = G if code in ZONED_CODES else 1
-        frame = run_cell(Cell("A", "H", M, T, code, g), settings)
-        assert len(frame) == 40 and frame["estimate"].notna().all()
-        sizes[frame["design_name"].iloc[0]] = len(frame)
-    return sizes
+        for n_periods in (T, 2 * T):
+            frame = run_cell(Cell("A", "H", M, n_periods, code, g),
+                             settings)
+            assert len(frame) == 40 and frame["estimate"].notna().all()
+            frames.append(frame)
+    return frames
+
+
+def smoke_analysis(frames: list) -> tuple:
+    """Summarize, then read sizes, horizons and MDEs off the summary."""
+    summary = summarize(pd.concat(frames, ignore_index=True))
+    assert len(summary) == 2 * len(frames)
+    assert len(type_one_error(summary)) == len(frames)
+    horizons = required_horizon(summary)
+    mde = minimum_detectable_effect(summary)
+    assert len(mde) == len(frames)
+    return len(summary), len(horizons), len(mde)
 
 
 def main() -> int:
@@ -100,8 +120,11 @@ def main() -> int:
     print(f"[ok] designs: {[d.name for d in designs]}")
     p_values = smoke_estimators(worlds, designs)
     print(f"[ok] estimators: z-test p-values {p_values}")
-    sizes = smoke_experiments()
-    print(f"[ok] experiments: rows per cell {sizes}")
+    frames = smoke_experiments()
+    print(f"[ok] experiments: {len(frames)} cells run")
+    n_summary, n_horizons, n_mde = smoke_analysis(frames)
+    print(f"[ok] analysis: {n_summary} summary rows, {n_horizons} "
+          f"horizon rows, {n_mde} MDE rows")
     print(f"smoke test passed in {time.perf_counter() - start:.1f}s")
     return 0
 
