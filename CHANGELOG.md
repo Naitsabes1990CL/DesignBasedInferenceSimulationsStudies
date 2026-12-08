@@ -36,3 +36,31 @@ with carryover, spillover and autocorrelated noise.
 - Added the Bojinov et al. switchback paper as markdown, its study
   guide, and the study spec to `references/`.
 - Tests: `src/tests/test_dgp_*.py` (geometry, noise, outcomes).
+
+## feature/designs — assignment mechanisms
+
+**Objective.** Implement the five designs of the study, each exposing the
+closed-form Horvitz–Thompson window probabilities and the number of
+independent random draws it makes.
+
+**Changes.**
+- Added `logic/designs/`:
+  - `base.py`: the `Design` interface. Designs randomize *blocks*
+    (flight, zone or network) whose flights share one path, and expose
+    `draw_blocks`, `draw`, `window_probabilities` and
+    `independent_draws`. Also a vectorized complete-randomization helper.
+  - `cross_sectional.py`: **CR** (half the flights, fixed over time)
+    and **CL(g)** (half the zones of `P_g`). CL rejects an odd number
+    of zones, so it cannot coarsen to the whole network.
+  - `switchback.py`: Bojinov's optimal randomization points `T*`
+    (Thm 3), exact window probabilities, **SB-R(g)** (independent
+    switchback per zone) and **SB-N** (network-wide).
+  - `pods.py`: **SB-P(g)** (zones split into two opposite-phase pods)
+    and `pod_membership`.
+  - `make_design(code, network, m, T, g)` builds any design by code.
+- Added `src/smoke.py`, an end-to-end smoke test that each branch
+  extends.
+- Tests: `src/tests/test_designs.py`. These check Bojinov's Example 9
+  (fixed point F1), analytic against empirical window probabilities for
+  every design and `m`, balance, opposite pods, SB-R with one zone being
+  identical to SB-N, and the independent-draw counts.
