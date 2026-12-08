@@ -1,7 +1,8 @@
 """Chart style: one palette, one set of rcParams, two helpers.
 
-The palette is a validated categorical order taken unchanged from the
-data-viz reference instance. Two rules ride on it and must survive any
+The palette is the light-mode column of the data-viz reference
+instance, copied exactly (slots 1-5, the blue sequential ramp, the
+light surface and text inks). Two rules ride on it and must survive any
 edit here:
 
 - **Hues are assigned in fixed order, never cycled.** A sixth series
@@ -23,25 +24,40 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 
 CATEGORICAL: tuple[str, ...] = (
-    "#2a78d6",   # 1 blue
-    "#eb6834",   # 2 orange
-    "#1baf7a",   # 3 aqua
-    "#eda100",   # 4 yellow
-    "#e87ba4",   # 5 magenta
+    "#257de0",   # 1 blue
+    "#f47230",   # 2 orange
+    "#00b894",   # 3 aqua
+    "#f2a600",   # 4 yellow
+    "#ee7fac",   # 5 magenta
 )
 """Categorical slots, in validated order. Never reorder, never cycle."""
 
 SEQUENTIAL: tuple[str, ...] = (
-    "#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95",
+    "#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac",
 )
 """One-hue ramp, light to dark, for continuous magnitude."""
 
-SURFACE = "#fcfcfb"
-PRIMARY_INK = "#0b0b0b"
-SECONDARY_INK = "#52514e"
+SURFACE = "#ffffff"
+PRIMARY_INK = "#191919"
+SECONDARY_INK = "#666666"
 MUTED = "#898781"
 GRID = "#e1e0d9"
 BASELINE = "#c3c2b7"
+NEUTRAL = "#efefef"
+"""The diverging midpoint gray; used for "nothing" (e.g. control)."""
+
+DESIGN_SLOTS: dict[str, int] = {
+    "CR": 0, "CL": 1, "SB-N": 2, "SB-P": 3, "SB-R": 4,
+}
+"""Fixed hue per design family, in catalogue order.
+
+Color follows the design, never its rank: a chart showing only two
+designs keeps their usual hues. Zone variants (``CL(g2)``) share their
+family's hue and are told apart by line style or facet.
+"""
+
+ZONE_STYLES: dict[int, str] = {1: ":", 2: "-", 5: "--"}
+"""Line style per zone size ``g``: dotted unaware, solid / dashed aware."""
 
 
 def use_workshop_style() -> None:
@@ -121,6 +137,16 @@ def series_color(slot: int) -> str:
             "use small multiples rather than inventing a hue"
         )
     return CATEGORICAL[slot]
+
+
+def design_family(name: str) -> str:
+    """``"CL(g2)"`` -> ``"CL"``; family codes pass through."""
+    return name.split("(")[0]
+
+
+def design_color(name: str) -> str:
+    """The fixed hue of a design (or design variant) name."""
+    return series_color(DESIGN_SLOTS[design_family(name)])
 
 
 def label_end(

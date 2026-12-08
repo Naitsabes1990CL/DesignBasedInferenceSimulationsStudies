@@ -108,7 +108,35 @@ def smoke_analysis(frames: list) -> tuple:
     horizons = required_horizon(summary)
     mde = minimum_detectable_effect(summary)
     assert len(mde) == len(frames)
-    return len(summary), len(horizons), len(mde)
+    return summary, horizons, mde
+
+
+def smoke_viz(worlds: dict, designs: list, analysis: tuple) -> int:
+    """Draw every chart once, off-screen; return the panel count."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    from logic import viz
+
+    summary, horizons, mde = analysis
+    viz.use_workshop_style()
+    fig, axes = plt.subplots(2, 4)
+    axes = axes.ravel()
+    world = worlds["C"]
+    viz.plot_network(axes[0], world.network)
+    viz.plot_autocorrelation(axes[1], {"flight": (0.5, 0.3)})
+    path = designs[-1].draw(np.random.default_rng(0), 1)[0]
+    viz.plot_assignment(axes[2], designs[-1], path)
+    viz.plot_power_curves(axes[3], summary[summary["n_periods"] == T])
+    viz.plot_type_one_error(axes[4], type_one_error(summary).query(
+        "n_periods == @T"), (0.0, 0.1))
+    viz.plot_required_horizon(axes[5], horizons, 2 * T)
+    viz.plot_mde_by_horizon(axes[6], mde)
+    viz.plot_carryover(axes[7], np.array([0.6, 0.4]), "ω")
+    plt.close(fig)
+    return len(axes)
 
 
 def main() -> int:
@@ -122,9 +150,10 @@ def main() -> int:
     print(f"[ok] estimators: z-test p-values {p_values}")
     frames = smoke_experiments()
     print(f"[ok] experiments: {len(frames)} cells run")
-    n_summary, n_horizons, n_mde = smoke_analysis(frames)
-    print(f"[ok] analysis: {n_summary} summary rows, {n_horizons} "
-          f"horizon rows, {n_mde} MDE rows")
+    analysis = smoke_analysis(frames)
+    print(f"[ok] analysis: {', '.join(str(len(t)) for t in analysis)} "
+          "summary / horizon / MDE rows")
+    print(f"[ok] viz: {smoke_viz(worlds, designs, analysis)} panels drawn")
     print(f"smoke test passed in {time.perf_counter() - start:.1f}s")
     return 0
 

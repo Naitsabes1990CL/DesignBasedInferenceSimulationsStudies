@@ -165,3 +165,35 @@ point that runs the grid.
 - Tests: `src/tests/test_analysis.py` covers summaries, the conservative
   SE ratio and coverage, monotone power, null labels, T₈₀ and MDE
   interpolation and censoring, and the CSV round trip.
+
+## feature/viz — Charts for the walkthroughs
+
+**Objective.** Give the notebooks one set of charts that look the same
+everywhere. Every chart reads numbers from `logic.dgp`, `logic.designs`
+and `logic.analysis` and computes nothing itself.
+
+**Changes.**
+- `logic/viz/style.py`:
+  - Palette set to the data-viz reference instance (light column):
+    categorical slots 1–5, the blue sequential ramp, surface, text inks
+    and the neutral midpoint gray.
+  - Each design family has a fixed hue (`DESIGN_SLOTS`,
+    `design_color`), so color follows the design, never its rank.
+  - Zone sizes are told apart by line style (`ZONE_STYLES`): g1 dotted
+    (unaware), g2 solid, g5 dashed.
+- `logic/viz/dgp_plots.py`: hub-and-spoke map with zones shaded,
+  flights per route, theoretical AR(1,7) ACF, untreated series with the
+  network shock, carryover weights.
+- `logic/viz/design_plots.py`: flight × day assignment grids (treated
+  in blue, control in neutral gray; zone boundaries and randomization
+  points marked), window probability per day.
+- `logic/viz/benchmark_plots.py`: power curves, relative bias against
+  the crossing share (hollow markers show the closed form), Type I error
+  dot plot with its Monte Carlo band, days to 80 % power (censored bars
+  faded and labelled `> T`), MDE against the horizon. Lines have both a
+  legend and direct end labels, spread apart with leader lines when
+  they converge.
+- Every chart was rendered on the pilot results and checked by eye for
+  label collisions and overflow.
+- `logic/viz/__init__.py` docstring now describes the new packages.
+- Smoke test draws every chart off-screen. Tests: `src/tests/test_viz.py`.
