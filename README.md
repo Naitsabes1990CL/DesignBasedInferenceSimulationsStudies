@@ -1,18 +1,62 @@
-# project-name
+# Design-based inference for switchback experiments
 
-Short description of what this project does.
+Which experimental design recovers the true effect of a network-wide
+change in an airline, with an honest test and the fewest days?
+
+The study simulates a Chilean-style hub-and-spoke domestic network
+(20 routes, 100 daily flights) where treating one flight spills over to
+the other flights on its route (strongly) and to neighbouring routes
+(weakly), effects carry over for m days, and outcomes are
+autocorrelated at lags 1 and 7. Five designs are compared:
+
+| Code | Design |
+|---|---|
+| CR | complete randomization of flights |
+| CL(g) | cluster randomization of zones of g routes |
+| SB-N | network-wide switchback (Bojinov, Simchi-Levi & Zhao) |
+| SB-P(g) | two opposite-phase pods of zones |
+| SB-R(g) | an independent switchback per zone |
+
+Each is analysed with the same Horvitz–Thompson estimator, a z-test
+with Bojinov's conservative variance bound, and a Fisher randomization
+test, in a constant-effect world (C) and a heterogeneous one (H). The
+full specification is `references/Study_Spec.md`; changes per branch
+are in `CHANGELOG.md`.
+
+## Quick start
+
+```powershell
+.venv\Scripts\Activate.ps1
+python -m src.smoke                 # one pass through every layer (~10 s)
+pytest src/tests                    # full test suite (~1 min)
+python -m src.run_study --pilot     # 50 reps per cell (~2 min)
+python -m src.run_study --jobs 4    # full study, 1,000 reps (~1 h)
+```
+
+The full study writes `data/results/summary_A.csv`, `summary_B.csv`
+and `summary_C.csv`; the notebooks read them. `data/` is not versioned,
+so run the study once before opening notebooks 3–5. Use fewer `--jobs`
+on machines with little memory.
+
+## Walkthrough notebooks
+
+1. `01_dgp_and_geometry` — the network, spillover, zones, noise, carryover
+2. `02_assignment_mechanisms` — the five designs, drawn and counted
+3. `03_design_and_identifying_assumptions` — what each design assumes; bias
+4. `04_estimators_and_standard_errors` — HT, variance bounds, z-test, FRT
+5. `05_benchmark_and_takeaways` — scorecards, power, T₈₀, MDE, robustness,
+   recommendations
 
 ## Structure
 
 ```
-├── data/            # Raw and processed data (not versioned)
-├── logic/           # Core business logic
-│   ├── data_io.py   # Load/save helpers
-│   └── preprocessing.py
-├── notebooks/       # Exploratory notebooks
-├── src/             # Scripts and entrypoints
+├── data/            # Study results (not versioned; regenerate)
+├── logic/           # dgp, designs, estimators, experiments, analysis, viz
+├── notebooks/       # Walkthroughs (illustration only)
+├── references/      # Papers, study guides, the study spec
+├── src/             # run_study.py, smoke.py, tests/
 ├── requirements.txt
-└── CLAUDE.md        # AI assistant context
+└── CLAUDE.md        # Conventions and the full module map
 ```
 
 ## Setup

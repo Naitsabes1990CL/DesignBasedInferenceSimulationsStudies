@@ -197,3 +197,44 @@ and `logic.analysis` and computes nothing itself.
   label collisions and overflow.
 - `logic/viz/__init__.py` docstring now describes the new packages.
 - Smoke test draws every chart off-screen. Tests: `src/tests/test_viz.py`.
+
+## feature/benchmarks — Walkthrough notebooks and the benchmark
+
+**Objective.** Walk through the study step by step and answer its
+question: compare the designs within each world on bias, test honesty,
+power, MDE and days to 80 % power, check the answer against
+autocorrelation and unmodelled carryover, and give recommendations.
+
+**Changes.**
+- `notebooks/` (executed on the full study, 1,000 reps per cell):
+  1. `01_dgp_and_geometry` — network, spillover channels and τ = 1.55 θ,
+     zones and crossing shares, AR(1,7) noise, world H heterogeneity,
+     carryover weights.
+  2. `02_assignment_mechanisms` — the five designs drawn side by side,
+     Bojinov's randomization points, window probabilities, flight-days
+     vs independent draws.
+  3. `03_design_and_identifying_assumptions` — each design's assumption,
+     closed-form vs Monte Carlo bias against the crossing share
+     (spillover on/off), bias across horizons.
+  4. `04_estimators_and_standard_errors` — one experiment end to end,
+     SE ratios, Type I error in both worlds, coverage.
+  5. `05_benchmark_and_takeaways` — per-world scorecards (z and FRT),
+     power curves by world and m, T₈₀, MDE, autocorrelation and
+     autoregressive-carryover robustness, takeaways and
+     recommendations.
+- `logic/analysis/scorecard.py`: `design_scorecard` (every criterion
+  per design for one scenario) and `recommend`. `recommend` ranks
+  admissible designs by T₈₀; admissible means not oversized, a finite
+  MDE, and closed-form bias within 2 % of τ.
+- `logic/viz/benchmark_plots.py`: the bias chart shows ±2 Monte Carlo SE.
+- README rewritten (study, quick start, notebooks); CLAUDE.md overview
+  and module map updated.
+- Tests: scorecard ranking and admissibility.
+
+**Headline results.**
+- Only SB-N is unbiased. CR misses about 36 % of τ.
+- Spillover-aware zoned switchbacks reach 80 % power in about 45 days at
+  m = 1, versus 162 days for SB-N with the z-test (92 with the FRT).
+- The FRT is exact everywhere.
+- Persistent network shocks help switchbacks.
+- Carryover longer than m biases every switchback toward zero.

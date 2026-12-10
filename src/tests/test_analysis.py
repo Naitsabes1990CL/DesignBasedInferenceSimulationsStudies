@@ -7,7 +7,9 @@ import pytest
 from logic.analysis import (
     SCENARIO_KEYS,
     binomial_band,
+    design_scorecard,
     minimum_detectable_effect,
+    recommend,
     required_horizon,
     summarize,
     type_one_error,
@@ -80,3 +82,32 @@ def test_results_round_trip(tmp_path):
     pd.testing.assert_frame_equal(load("t", folder=tmp_path), frame)
     with pytest.raises(FileNotFoundError, match="run_study"):
         load("missing", folder=tmp_path)
+
+
+def _scorecard_summary() -> pd.DataFrame:
+    """Two designs, two horizons, thetas 0 and .3; B is biased, slow."""
+    rows = []
+    for design, bias, power, size in (("A", 0.0, (0.5, 0.9), 0.05),
+                                      ("B", -0.1, (0.1, 0.2), 0.04)):
+        for n_periods, pw in zip((28, 56), power):
+            for theta in (0.0, 0.3):
+                row = dict.fromkeys(SCENARIO_KEYS, "x")
+                row.update(world="C", m=1, spillover="on",
+                           design_name=design, n_periods=n_periods,
+                           theta=theta, tau=1.5 * theta,
+                           bias=bias * theta, bias_mc_se=0.01,
+                           predicted_bias=bias * theta,
+                           reject_z=size if theta == 0 else pw,
+                           cover_z=0.95, independent_draws=10)
+                rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def test_scorecard_ranks_admissible_designs_by_horizon():
+    card = recommend(design_scorecard(_scorecard_summary(), "C", 1, 56,
+                                      0.3)).set_index("design_name")
+    assert card.loc["A", "rank"] == 1 and card.loc["A", "admissible"]
+    assert card.loc["A", "t_required"] == pytest.approx(
+        np.exp(np.log(28) + 0.75 * np.log(2)))
+    assert not card.loc["B", "admissible"]          # 0.1/1.5 > 2 %
+    assert np.isinf(card.loc["B", "t_required"])    # never 80 %

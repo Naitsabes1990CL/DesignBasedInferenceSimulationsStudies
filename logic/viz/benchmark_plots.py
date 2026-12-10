@@ -108,7 +108,8 @@ def plot_bias_vs_crossing(ax, summary: pd.DataFrame,
     """Relative bias of each design family against ``x(P_g)``.
 
     The zone variants of a family are joined by a line (one point per
-    ``g``); the closed-form prediction is drawn as hollow markers.
+    ``g``), with ±2 Monte Carlo standard errors; the closed-form
+    prediction is drawn as hollow markers.
 
     Args:
         ax: Axes to draw on.
@@ -117,6 +118,7 @@ def plot_bias_vs_crossing(ax, summary: pd.DataFrame,
     """
     frame = summary.assign(family=summary["design_name"].map(design_family),
                            rel=summary["bias"] / summary["tau"],
+                           rel_se=summary["bias_mc_se"] / summary["tau"],
                            rel_pred=summary["predicted_bias"]
                            / summary["tau"])
     ends = []
@@ -125,6 +127,9 @@ def plot_bias_vs_crossing(ax, summary: pd.DataFrame,
         color = design_color(family)
         ax.plot(group["crossing_share"], group["rel"], marker="o",
                 color=color, label=family)
+        ax.errorbar(group["crossing_share"], group["rel"],
+                    yerr=2 * group["rel_se"], fmt="none", ecolor=color,
+                    elinewidth=1, capsize=2)
         ax.scatter(group["crossing_share"], group["rel_pred"], s=60,
                    facecolor="none", edgecolor=color, lw=1.2, zorder=4)
         last = group.iloc[-1]

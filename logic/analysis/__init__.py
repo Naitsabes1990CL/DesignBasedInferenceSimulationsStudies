@@ -21,16 +21,20 @@ from .sample_size import (
     minimum_detectable_effect,
     required_horizon,
 )
+from .scorecard import SIZE_TOLERANCE, design_scorecard, recommend
 
 __all__ = [
     "ALPHA",
     "CELL_KEYS",
     "SCENARIO_KEYS",
+    "SIZE_TOLERANCE",
     "TARGET_POWER",
     "TESTS",
     "binomial_band",
+    "design_scorecard",
     "minimum_detectable_effect",
     "power_curves",
+    "recommend",
     "relative_bias",
     "required_horizon",
     "size_adjusted",
