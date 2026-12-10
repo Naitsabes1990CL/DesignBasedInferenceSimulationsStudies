@@ -1,18 +1,68 @@
 # CLAUDE.md
 
 ## Project Overview
-<!-- Describe what this project does -->
+A design-based Monte Carlo study (spec: `references/Study_Spec.md`):
+five assignment designs on a Chilean-style hub-and-spoke airline
+network, with within-route and neighbour spillover, carryover and
+AR(1,7) noise, analysed with one Horvitz-Thompson estimator, a
+conservative z-test and a Fisher randomization test. Outputs: bias,
+Type I error, power, days to 80 % power and MDE per design and world.
 
 ## Architecture
 
 ```
-├── data/                  # All data sources and flat files (CSV, JSON, parquet, etc.)
+├── data/                  # Flat files; only .gitkeep is versioned
+│   └── results/           # Study output: summary_<block>.csv
 ├── logic/                 # All Python modules and classes
-│   ├── __init__.py
-│   ├── data_io.py         # Load/save helpers
-│   └── preprocessing.py   # Data preprocessing logic
-├── notebooks/             # Illustration and exploratory notebooks
+│   ├── data_io.py         # CSV save/load under data/results
+│   ├── preprocessing.py   # Stub (unused by the study)
+│   ├── dgp/               # The world (Study_Spec §1-3)
+│   │   ├── specs.py       # NetworkSpec, NoiseSpec, EffectSpec, WorldSpec
+│   │   ├── network.py     # Hub-and-spoke geometry, group_sums
+│   │   ├── partitions.py  # Zones of g routes, crossing share x(P_g)
+│   │   ├── noise.py       # AR(1,7) series and their ACF
+│   │   ├── effects.py     # Carryover weights, heterogeneity draws
+│   │   ├── builder.py     # Population (frozen baseline) and its seeds
+│   │   ├── outcomes.py    # Exposure, spillover, global effect tau
+│   │   └── worlds.py      # Worlds C (constant) and H (heterogeneous)
+│   ├── designs/           # The five assignment mechanisms (§4)
+│   │   ├── base.py        # Design: blocks, draws, window probabilities
+│   │   ├── cross_sectional.py  # CR and CL(g)
+│   │   ├── switchback.py  # Bojinov points, SB-R(g), SB-N
+│   │   └── pods.py        # SB-P(g)
+│   ├── estimators/        # Horvitz-Thompson and inference (§5)
+│   │   ├── ht.py          # Window indicators, HT weights and estimate
+│   │   ├── variance.py    # Bojinov bound, Neyman and pod bounds
+│   │   └── inference.py   # z-test, FRT p-value and CI by inversion
+│   ├── experiments/       # Monte Carlo engine (§6)
+│   │   ├── injection.py   # Linear effect injection (common numbers)
+│   │   ├── oracle.py      # tau and the closed-form bias
+│   │   ├── grid.py        # Cells and blocks A-C
+│   │   └── runner.py      # run_cell / run_grid (joblib)
+│   ├── analysis/          # From replications to answers (§7)
+│   │   ├── metrics.py     # summarize: bias, SE ratio, rejection, coverage
+│   │   ├── power.py       # Type I error, power curves
+│   │   ├── sample_size.py # Required horizon T80, MDE
+│   │   └── scorecard.py   # Per-design scorecard and ranking
+│   └── viz/               # Charts only; computes nothing
+│       ├── style.py       # Palette, design hues, rcParams
+│       ├── dgp_plots.py   # Network, ACF, series, carryover
+│       ├── design_plots.py     # Assignment grids
+│       └── benchmark_plots.py  # Power, bias, size, T80, MDE
+├── notebooks/             # Step-by-step walkthroughs (illustration only)
+│   ├── 01_dgp_and_geometry.ipynb
+│   ├── 02_assignment_mechanisms.ipynb
+│   ├── 03_design_and_identifying_assumptions.ipynb
+│   ├── 04_estimators_and_standard_errors.ipynb
+│   └── 05_benchmark_and_takeaways.ipynb
+├── references/            # Papers, study guides, Study_Spec.md
 ├── src/                   # Scripts and entrypoints
+│   ├── run_study.py       # python -m src.run_study [--pilot]
+│   ├── smoke.py           # python -m src.smoke (one pass per layer)
+│   └── tests/             # Pytest suite (run: pytest src/tests)
+├── conftest.py            # Puts the repo root on sys.path for tests
+├── pytest.ini             # Test paths and the `slow` marker
+├── CHANGELOG.md           # One section per feature branch
 ├── requirements.txt
 ├── CLAUDE.md
 └── .gitignore
@@ -23,7 +73,7 @@
 - **`logic/`** — All Python modules and classes live here. One responsibility per file. This is the only place where reusable code should be written or imported from.
 - **`data/`** — All data sources and flat files (CSV, JSON, parquet, Excel, etc.). Never version-control raw data files; only `.gitkeep` is committed.
 - **`notebooks/`** — Illustration and exploratory notebooks only. Notebooks must not define reusable logic — import from `logic/` instead.
-- **`src/`** — Top-level scripts and entrypoints that orchestrate logic modules.
+- **`src/`** — Top-level scripts and entrypoints that orchestrate logic modules. Tests live in `src/tests/` and run with `pytest src/tests` from the repo root.
 
 ## Setup
 ```bash
