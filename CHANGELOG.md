@@ -238,3 +238,12 @@ autocorrelation and unmodelled carryover, and give recommendations.
 - The FRT is exact everywhere.
 - Persistent network shocks help switchbacks.
 - Carryover longer than m biases every switchback toward zero.
+
+**Revision (prose).** Rewrote the markdown in all five notebooks.
+Derivations now come with words between the steps: τ = 1.55 θ, the
+window probabilities, HT unbiasedness, the closed-form bias of every
+design, the U2 and Neyman bounds, the FRT and its inversion, the
+truncation share 1 − φ^(m+1), and why the CR and CL MDE is flat in T.
+Removed stock phrasing, decorative bold and dashes. Rechecked every
+quoted number against the outputs, and corrected CL(g5)'s smallest
+FRT p-value to 1/3.
