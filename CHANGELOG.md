@@ -376,3 +376,30 @@ without pointers to the original workspace.
 - `src/build_medium.py`: image URLs now use the GitHub repository of
   the clone's `origin` remote (HTTPS or SSH), or `--repo owner/name`,
   so a fork's post points at the fork's figures.
+
+## feature/medium-sections-4-7 — estimators and carryover
+
+- `medium/04_estimators.md`: Bojinov schedule, window weights, the HT
+  estimator and why it is unbiased, the conservative z-test and the FRT
+  (figures N1 and 08).
+- `medium/07_carryover.md`: days to 80 % power by m, the share
+  1 - 0.5^(m+1) of a lingering effect a switchback captures, and how to
+  choose m (figures N2 and 10b).
+
+## feature/medium-sections-5-6 — bias and days
+
+- `medium/05_bias.md`: share of the effect each design recovers by
+  channel, sampling distributions, root mean squared error, and why
+  bias breaks the interval but not the test of no effect (figures 03
+  and 04).
+- `medium/06_days.md`: power by experiment length, why complete and
+  cluster randomization stay flat, why the zoned switchbacks are
+  fastest, and the scorecard (figure 06, table T3).
+
+## feature/medium-sections-8-10 — worlds, guidance, limits
+
+- `medium/08_worlds.md`: why worlds C and H give the same verdict, and
+  the harder no-effect test in world H.
+- `medium/09_guidance.md`: five steps behind the decision table
+  (figure 07).
+- `medium/10_limits.md`: limits of the study and a link to the code.
