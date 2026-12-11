@@ -395,3 +395,11 @@ without pointers to the original workspace.
 - `medium/06_days.md`: power by experiment length, why complete and
   cluster randomization stay flat, why the zoned switchbacks are
   fastest, and the scorecard (figure 06, table T3).
+
+## feature/medium-sections-8-10 — worlds, guidance, limits
+
+- `medium/08_worlds.md`: why worlds C and H give the same verdict, and
+  the harder no-effect test in world H.
+- `medium/09_guidance.md`: five steps behind the decision table
+  (figure 07).
+- `medium/10_limits.md`: limits of the study and a link to the code.

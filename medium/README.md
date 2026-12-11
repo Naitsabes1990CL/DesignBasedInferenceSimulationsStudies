@@ -1,7 +1,7 @@
 # Medium post: working outline
 
-Draft sections for a Medium article on the study. Status: sections 1-7
-drafted; figures N1-N2 and tables T1-T3 built. Headline numbers use the
+Draft sections for a Medium article on the study. Status: all ten
+sections drafted; figures N1-N2 and tables T1-T3 built. Headline numbers use the
 Fisher randomization test (FRT).
 
 **Working title.** Switchbacks on an airline network: replicating
@@ -35,9 +35,9 @@ local image paths, for checking the layout before pushing.
 | 5 | `05_bias.md` | Who estimates the right thing? | 400 (draft: 460) | F3 effect decomposition, F4 distributions |
 | 6 | `06_days.md` | How many days? | 400 (draft: 450) | F6 power by horizon, T3 scorecard (C and H) |
 | 7 | `07_carryover.md` | Carryover changes the decision | 450 (draft: 610) | N2 (`14_days_by_carryover`), F10b truncation |
-| 8 | `08_worlds.md` | Constant against heterogeneous effects | 150 | (row in T3) |
-| 9 | `09_guidance.md` | Choosing a design | 350 | F7 decision table |
-| 10 | `10_limits.md` | What this does not show; code | 150 | none |
+| 8 | `08_worlds.md` | Constant against heterogeneous effects | 150 (draft: 150) | (row in T3) |
+| 9 | `09_guidance.md` | Choosing a design | 350 (draft: 380) | F7 decision table |
+| 10 | `10_limits.md` | What this does not show; code | 150 (draft: 175) | none |
 
 F = existing figure in `figures/post`; N = new figure; T = table image;
 E = equation image. F9 (Type I error) and F10a (autocorrelation) are
