@@ -28,8 +28,10 @@ branch are in `CHANGELOG.md`.
 
 ## Quick start
 
-```powershell
-.venv\Scripts\Activate.ps1
+Set up the environment first (see [Setup](#setup)). Then, from the
+repository root with the virtual environment active:
+
+```bash
 python -m src.smoke                 # one pass through every layer (~10 s)
 pytest src/tests                    # full test suite (~1 min)
 python -m src.run_study --pilot     # 50 reps per cell (~2 min)
@@ -39,10 +41,18 @@ python -m src.make_figures          # figures/post (PNG), figures/paper (PDF)
 python -m src.build_medium          # medium/post.html, to paste into Medium
 ```
 
+The commands are the same on Windows, macOS and Linux. The full-study
+time is for 4 parallel workers.
+
 The full study writes `data/results/summary_A.csv`, `summary_B.csv`
-and `summary_C.csv`; the notebooks read them. `data/` is not versioned,
-so run the study once before opening notebooks 3–5. Use fewer `--jobs`
-on machines with little memory.
+and `summary_C.csv`; the notebooks and figures read them. `data/` is
+not versioned, so run the study (and `--showcase`) once after cloning,
+before opening notebooks 3 to 5 or running `make_figures`. Use fewer
+`--jobs` on machines with little memory (each worker holds one cell).
+
+`build_medium` points the post's images at the GitHub repository of
+your `origin` remote, which must be public for Medium to load them.
+Pass `--repo owner/name` to use another one.
 
 ## Figures
 
@@ -79,7 +89,7 @@ numbers use the Fisher randomization test.
 ├── medium/            # Medium article drafts, one file per section
 ├── notebooks/         # Five step-by-step walkthroughs, 01 to 05
 ├── references/        # Papers, study guides and the study spec
-├── src/               # run_study.py, make_figures.py, smoke.py, tests/
+├── src/               # run_study, make_figures, build_medium, smoke, tests/
 ├── CHANGELOG.md       # What each feature branch added
 ├── requirements.txt
 └── CLAUDE.md          # Coding conventions and the full module map
@@ -87,58 +97,78 @@ numbers use the Fisher randomization test.
 
 ## Setup
 
-### Virtual environment (Windows PowerShell)
+Requires git and Python 3.13, the version the study was built and
+tested with.
+
+### Get the code
+
+```bash
+git clone https://github.com/<owner>/DesignBasedInferenceSimulationsStudies.git
+cd DesignBasedInferenceSimulationsStudies
+```
+
+Replace `<owner>` with the account you clone from, or your fork.
+
+### Virtual environment
+
+Windows (PowerShell):
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install --upgrade pip
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
+
+macOS and Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+If PowerShell refuses to run the activation script, allow local
+scripts for your user once with
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
 ### Jupyter kernel
 
 The notebooks in `notebooks/` expect a kernel backed by this project's
-`.venv`, so they see the same pinned dependencies as the rest of the project
-(`jupyter>=1.1,<2.0` and `ipykernel>=7.3,<8.0` come from `requirements.txt`).
+`.venv`, so they see the same pinned dependencies as the rest of the
+project (`jupyter` and `ipykernel` come from `requirements.txt`).
+Create it once, from the repository root, with the virtual
+environment active:
 
-Create the kernel once, from the project root, with the virtual environment
-active:
-
-```powershell
-.venv\Scripts\Activate.ps1
-python -m ipykernel install --user `
-    --name designbasedinference-venv `
-    --display-name "Python (DesignBasedInference)"
+```bash
+python -m ipykernel install --user --name designbasedinference-venv --display-name "Python (DesignBasedInference)"
+jupyter kernelspec list             # confirm it is registered
 ```
 
-Confirm it was registered:
+Then select it:
 
-```powershell
-jupyter kernelspec list
-```
-
-### Activating the kernel
-
-- **Jupyter Lab / Notebook** — launch with `jupyter lab` from the project
-  root, open a notebook, then pick **Python (DesignBasedInference)** from the
-  kernel picker (top right, or *Kernel → Change Kernel*).
-- **VS Code** — open the notebook and choose **Select Kernel → Jupyter Kernel
-  → Python (DesignBasedInference)**.
+- **Jupyter Lab or Notebook:** run `jupyter lab` from the repository
+  root, open a notebook and pick **Python (DesignBasedInference)** in
+  the kernel picker (top right, or *Kernel → Change Kernel*).
+- **VS Code:** open the notebook and choose **Select Kernel → Jupyter
+  Kernel → Python (DesignBasedInference)**.
 
 The notebooks add the repository root to `sys.path` themselves, so
-`from logic...` imports work as long as this kernel is selected.
+`from logic...` imports work once this kernel is selected. To remove
+the kernel: `jupyter kernelspec uninstall designbasedinference-venv`.
 
-To remove the kernel again:
+### Claude Code (optional)
 
-```powershell
-jupyter kernelspec uninstall designbasedinference-venv
+The repository was built with [Claude Code](https://docs.claude.com/en/docs/claude-code/overview),
+and `CLAUDE.md` holds the coding conventions and module map it reads
+for project context. To use it, install Claude Code by following the
+[setup guide](https://docs.claude.com/en/docs/claude-code/setup), then
+start it from the repository root:
+
+```bash
+claude
 ```
 
-### Initialize Claude Code
-
-```powershell
-C:\Users\Sebastian\.local\bin\claude
-```
-
-Run this from the project root. Claude will pick up `CLAUDE.md` automatically for project context.
+Claude Code loads `CLAUDE.md` automatically. Nothing in the study
+depends on it: every result can be reproduced with the commands above.

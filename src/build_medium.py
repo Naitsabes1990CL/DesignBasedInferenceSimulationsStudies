@@ -4,6 +4,10 @@ Usage (from the repo root)::
 
     python -m src.build_medium                    # images from GitHub
     python -m src.build_medium --branch main      # another branch
+    python -m src.build_medium --repo owner/name  # another repository
+
+The GitHub repository defaults to the clone's ``origin`` remote, so a
+fork's post points at the fork's figures.
 
 Writes two files:
 
@@ -25,15 +29,36 @@ from __future__ import annotations
 import argparse
 import html
 import re
+import subprocess
 from pathlib import Path
 
 import mistune
 
 ROOT = Path(__file__).resolve().parents[1]
 MEDIUM = ROOT / "medium"
-REPO_URL = ("https://raw.githubusercontent.com/Naitsabes1990CL/"
-            "DesignBasedInferenceSimulationsStudies")
-"""Raw-file root of the public repository."""
+RAW = "https://raw.githubusercontent.com"
+"""Host of GitHub's raw files."""
+
+_GITHUB = re.compile(r"github\.com[:/](?P<repo>[^/]+/[^/]+?)(?:\.git)?/?$")
+"""``owner/name`` in an HTTPS or SSH GitHub remote URL."""
+
+
+def origin_repo(root: Path = ROOT) -> str:
+    """``owner/name`` of the clone's ``origin`` remote on GitHub.
+
+    Raises:
+        ValueError: If there is no ``origin`` or it is not on GitHub.
+    """
+    try:
+        url = subprocess.run(
+            ["git", "-C", str(root), "remote", "get-url", "origin"],
+            capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise ValueError("no git remote 'origin'; pass --repo") from error
+    match = _GITHUB.search(url)
+    if match is None:
+        raise ValueError(f"origin {url!r} is not on GitHub; pass --repo")
+    return match["repo"]
 
 _FIGURE = re.compile(
     r"!\[(?P<alt>[^\]]*)\]\(\.\./(?P<path>figures/[^)]+)\)"
@@ -113,11 +138,12 @@ def render(markdown: str, image_root: str) -> str:
     return mistune.html(text)
 
 
-def build(branch: str = "develop", folder: Path = MEDIUM
+def build(repo: str, branch: str = "develop", folder: Path = MEDIUM
           ) -> dict[str, Path]:
     """Write ``post.html`` (GitHub images) and ``post_local.html``.
 
     Args:
+        repo: GitHub ``owner/name`` serving the images; must be public.
         branch: Branch whose ``figures/post`` the images come from.
         folder: The ``medium`` folder.
 
@@ -128,7 +154,7 @@ def build(branch: str = "develop", folder: Path = MEDIUM
                 for p in section_files(folder)]
     markdown = "\n\n".join(sections) + "\n"
     title = markdown.splitlines()[0].lstrip("# ").strip()
-    roots = {"github": f"{REPO_URL}/{branch}", "local": ".."}
+    roots = {"github": f"{RAW}/{repo}/{branch}", "local": ".."}
     names = {"github": "post.html", "local": "post_local.html"}
     written = {}
     for key, root in roots.items():
@@ -145,8 +171,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--branch", default="develop",
                         help="branch the GitHub image URLs point at")
+    parser.add_argument("--repo", default=None,
+                        help="GitHub owner/name (default: origin)")
     args = parser.parse_args(argv)
-    for key, path in build(args.branch).items():
+    repo = args.repo or origin_repo()
+    for key, path in build(repo, args.branch).items():
         print(f"{key}: {path}")
     return 0
 

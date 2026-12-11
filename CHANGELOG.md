@@ -361,3 +361,18 @@ sections, unwraps the 72-character lines that Medium turned into
 breaks, turns each image and its italic caption into a figure, and
 writes `medium/post.html` (images from GitHub) and
 `medium/post_local.html` (local images) for copy-paste into Medium.
+
+## feature/readme-setup — reproducible setup
+
+**Objective.** Let anyone clone the repository and reproduce the study
+without pointers to the original workspace.
+
+**Changes.**
+- README: setup moved to clone, virtual environment (Windows and
+  macOS/Linux), Jupyter kernel and an optional Claude Code section that
+  links to its setup guide. The quick start notes that `data/` must be
+  regenerated after cloning. The machine-specific Claude Code path is
+  gone.
+- `src/build_medium.py`: image URLs now use the GitHub repository of
+  the clone's `origin` remote (HTTPS or SSH), or `--repo owner/name`,
+  so a fork's post points at the fork's figures.
