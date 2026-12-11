@@ -28,6 +28,23 @@ CEILING = 300.0
 TOLERANCE = 2.0
 """Bias tolerance drawn on the trade-off chart, % of τ."""
 
+DECISIONS: list[tuple[str, str, str]] = [
+    ("Treatment spills over within routes and you can switch prices "
+     "daily", "SB-P(g2)", "bias under 2% of the effect; about 4 weeks to "
+     "detect it"),
+    ("Same, but zones cannot be run in opposite phase", "SB-R(g2)",
+     "bias under 2%; about 6 weeks"),
+    ("The whole network must be on or off together", "SB-N",
+     "no spillover bias; about 13 weeks, and less precise"),
+    ("Prices must stay fixed for the whole test", "CL(g2) + FRT",
+     "under 2% bias, but no reliable detection within 32 weeks"),
+    ("You plan to randomize individual flights", "avoid (CR)",
+     "a third of the effect is lost to same-route spillover"),
+    ("Effects may outlast the carryover you assume", "a larger m",
+     "a slowly fading effect is seen about 75% at m = 1, 88% at m = 2"),
+]
+"""Rows of figure 7; days from the FRT scorecard at m = 1."""
+
 _LABEL_OFFSETS: dict[str, tuple[float, float]] = {
     "SB-N": (9, 0), "SB-P(g2)": (9, -2), "SB-R(g2)": (9, 2),
     "CL(g2)": (0, -15), "CR": (0, -15),
