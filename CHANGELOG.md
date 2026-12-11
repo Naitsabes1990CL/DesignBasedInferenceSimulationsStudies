@@ -425,4 +425,4 @@ is kept.
   paper figures keep the codes.
 - New section 11 acknowledges the use of Claude Code.
 - New section 12 lists the sources: Bojinov et al. (2023), Battey and
-  Edgar (2026) and From Sampling to Design (2026).
+  Edgar (2026) and Abadie, Athey, Imbens and Wooldridge (2020).
