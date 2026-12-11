@@ -17,6 +17,7 @@ from .style import (
     PRIMARY_INK,
     SECONDARY_INK,
     design_color,
+    design_label,
 )
 from .story_figures import MAIN_DESIGNS
 from .table_figures import fig_table
@@ -29,16 +30,20 @@ TOLERANCE = 2.0
 
 DECISIONS: list[tuple[str, str, str]] = [
     ("Treatment spills over within routes and you can switch prices "
-     "daily", "SB-P(g2)", "bias under 2% of the effect; 4 weeks or less to "
-     "detect it"),
-    ("Same, but zones cannot be run in opposite phase", "SB-R(g2)",
+     "daily", "Pod switchback, clusters of two routes",
+     "bias under 2% of the effect; 4 weeks or less to detect it"),
+    ("Same, but clusters cannot be run in opposite phase",
+     "Regional switchback, clusters of two routes",
      "bias under 2%; about 6 weeks"),
-    ("The whole network must be on or off together", "SB-N",
+    ("The whole network must be on or off together",
+     "Whole-network switchback",
      "no spillover bias; about 13 weeks, and less precise"),
-    ("Prices must stay fixed for the whole test", "CL(g2) + FRT",
+    ("Prices must stay fixed for the whole test",
+     "Cluster randomization with the randomization test",
      "under 2% bias, but no reliable detection within 32 weeks"),
-    ("You plan to randomize individual flights", "avoid (CR)",
-     "a third of the effect is lost to same-route spillover"),
+    ("You plan to randomize individual flights",
+     "avoid complete randomization",
+     "a third of the effect is lost to spillover"),
     ("Effects may outlast the carryover you assume", "a larger m",
      "a slowly fading effect is seen about 75% at m = 1, 88% at m = 2"),
 ]
@@ -71,7 +76,8 @@ def _tradeoff_points(ax, card: pd.DataFrame, profile: Profile) -> None:
                    color=design_color(name), alpha=1 if main else 0.45,
                    edgecolor="white", lw=1.2, zorder=3)
         dx, dy = _LABEL_OFFSETS.get(name, (6, 0))
-        text = name if main else name.split("(")[-1].rstrip(")")
+        text = (design_label(name, profile.full_names, wrap=True) if main
+                else name.split("(")[-1].rstrip(")"))
         ax.annotate(text, (x, days), xytext=(dx, dy),
                     textcoords="offset points", va="center",
                     ha="left" if dx > 0 else "center",
@@ -118,8 +124,8 @@ def fig_tradeoff(card: pd.DataFrame, profile: Profile):
     ax.set_xlabel(r"bias, % of the true effect $\tau$")
     ax.set_ylabel("days to 80% power (log scale)")
     finish(fig, profile,
-           "Zoned switchbacks: small bias, a fraction of the time",
-           "Each dot is a design; small grey labels are other zone sizes "
+           "Clustered switchbacks: small bias, a fraction of the time",
+           "Each dot is a design; small grey labels are other cluster sizes "
            "(g). Down-triangle: 28 days or fewer.",
            r"Randomization test, $\tau = 0.47$, carryover m = 1, world C. "
            "Bias is the exact closed form.")
@@ -142,19 +148,21 @@ def fig_power_by_horizon(summary: pd.DataFrame, profile: Profile):
         ax.plot(rows["n_periods"], rows["reject_frt"], marker="o",
                 color=design_color(name), markersize=5)
         ends.append((rows["n_periods"].iloc[-1],
-                     rows["reject_frt"].iloc[-1], name))
+                     rows["reject_frt"].iloc[-1],
+                     design_label(name, profile.full_names, wrap=True)))
     ax.axhline(0.8, color=MUTED, lw=0.9, ls="--")
     ax.text(160, 0.76, "80% power", color=MUTED, va="top",
             fontsize=profile.font_size - 2)
     ax.set_xscale("log", base=2)
     ax.set_xticks([28, 56, 112, 224], ["28", "56", "112", "224"])
     ax.minorticks_off()
-    ax.set(ylim=(0, 1.03), xlim=(26, 400),
+    ax.set(ylim=(0, 1.03), xlim=(26, 560 if profile.full_names else 400),
            xlabel="length of the experiment (days, log scale)",
            ylabel="power")
-    _stack_end_labels(ax, ends, profile)
+    _stack_end_labels(ax, ends, profile,
+                      gap=0.2 if profile.full_names else 0.085)
     finish(fig, profile,
-           "How long to run? Zoned switchbacks need about a month",
+           "Clustered switchbacks need about a month",
            r"Probability of detecting $\tau = 0.47$ with the randomization "
            "test at 5%.",
            "1,000 simulated experiments per point; world C, carryover "
@@ -189,4 +197,4 @@ def fig_decision_table(rows: list[tuple[str, str, str]], profile: Profile):
         "Recommendations from the simulation, for a network like this "
         "one.",
         r"Days for $\tau = 0.47$ at carryover m = 1, randomization test.",
-        widths=(0.40, 0.17, 0.43), strong=1)
+        widths=(0.35, 0.28, 0.37), strong=1)

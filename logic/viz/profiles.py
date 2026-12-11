@@ -36,6 +36,7 @@ class Profile:
         font_size: Base font size in points.
         framed: Whether the figure carries its own title and notes.
         dpi: Raster resolution on export.
+        full_names: Spell design names out instead of their codes.
     """
 
     name: str
@@ -44,10 +45,11 @@ class Profile:
     font_size: float
     framed: bool
     dpi: int
+    full_names: bool = False
 
 
 PROFILES: dict[str, Profile] = {
-    "post": Profile("post", 7.0, 7.0, 12.0, True, 200),
+    "post": Profile("post", 7.0, 7.0, 12.0, True, 200, True),
     "paper": Profile("paper", 6.5, 3.3, 9.0, False, 300),
 }
 """Post: 7 in at 200 dpi is 1,400 px, a 2x image for Medium."""

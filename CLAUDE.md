@@ -58,6 +58,8 @@ Type I error, power, days to 80 % power and MDE per design and world.
 │       ├── result_figures.py    # Figures 5-7: trade-off, power, table
 │       ├── carryover_figures.py # N1-N2: estimator window, days vs m
 │       ├── table_figures.py     # fig_table: tables drawn as images
+│       ├── network_figure.py    # Figure 1: the network as a networkx graph
+│       ├── equation_figures.py  # E1: the outcome model as an image
 │       └── technical_figures.py # Figures 8-12: tests and checks
 ├── notebooks/             # Step-by-step walkthroughs (illustration only)
 │   ├── 01_dgp_and_geometry.ipynb

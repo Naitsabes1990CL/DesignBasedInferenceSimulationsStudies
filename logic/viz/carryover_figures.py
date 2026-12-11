@@ -22,6 +22,7 @@ from .style import (
     SECONDARY_INK,
     SURFACE,
     design_color,
+    design_label,
     series_color,
 )
 
@@ -122,11 +123,13 @@ def fig_days_by_carryover(days: pd.DataFrame, profile: Profile):
                        s=60, color=design_color(name), zorder=3,
                        edgecolor=SURFACE, lw=1)
         ends.append((float(y[-1]), name))
-    for name, y_text in _stack(ends, 0.16).items():
+    gap = 0.5 if profile.full_names else 0.16
+    for name, y_text in _stack(ends, gap).items():
         y_end = min(days.loc[(days["design_name"] == name)
                              & (days["m"] == 2), "t_required"].iloc[0],
                     CEILING)
-        ax.annotate(name, (2.05, y_end), xytext=(2.18, y_text),
+        ax.annotate(design_label(name, profile.full_names, wrap=True),
+                    (2.05, y_end), xytext=(2.18, y_text),
                     va="center", fontsize=profile.font_size - 1,
                     color=PRIMARY_INK,
                     arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.6))
@@ -136,11 +139,12 @@ def fig_days_by_carryover(days: pd.DataFrame, profile: Profile):
     ax.minorticks_off()
     ax.set_yticks([28, 56, 112, 224], ["28", "56", "112", "224"])
     ax.set_xticks([0, 1, 2])
-    ax.set(xlim=(-0.2, 2.75), ylim=(22, 440),
+    ax.set(xlim=(-0.2, 3.0 if profile.full_names else 2.75),
+           ylim=(22, 440),
            xlabel="carryover order m (days an effect lingers)",
            ylabel="days to 80% power (log scale)")
-    finish(fig, profile, "Carryover slows every switchback; zoned ones "
-           "stay ahead",
+    finish(fig, profile, "Carryover slows every switchback; clustered ones "
+           "lead",
            r"Days for the randomization test to detect $\tau = 0.47$ "
            "with 80% power. Down-triangle: 28 days or fewer.",
            "World C; world H is within 4 days. With m set correctly, "

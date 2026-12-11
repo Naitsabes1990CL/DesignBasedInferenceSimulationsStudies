@@ -19,6 +19,7 @@ from .style import (
     PRIMARY_INK,
     SECONDARY_INK,
     design_color,
+    design_label,
     series_color,
 )
 from .story_figures import MAIN_DESIGNS
@@ -60,10 +61,13 @@ def fig_frt_example(example: FrtExample, profile: Profile):
     ax.spines["left"].set_visible(False)
     ax.set_xlabel("estimate under a redrawn assignment")
     ax.legend(loc="upper left")
+    name = design_label(example.design_name, profile.full_names)
+    if profile.full_names:
+        name = name[0].lower() + name[1:]
     finish(fig, profile, "The two tests can disagree on the same data",
            "Orange: redraws at least as extreme as the observed estimate; "
            "their share is the FRT p-value.",
-           f"One {example.design_name} experiment, 56 days, world H, "
+           f"One {name} experiment, 56 days, world H, "
            r"$\theta = 0.3$; 999 redrawn assignments.")
     return fig
 
@@ -93,7 +97,7 @@ def fig_type_one_error(null: pd.DataFrame, band: tuple[float, float],
            "Rejection rate when there is no effect. Shaded: where an exact "
            "5% test lands 99% of the time.",
            "1,000 experiments per design; world C, 56 days, m = 1. "
-           "CL(g5) has only 4 zones.")
+           "CL(g5) has only 4 clusters.")
     return fig
 
 
@@ -140,7 +144,8 @@ def fig_truncation(block_c: pd.DataFrame, profile: Profile,
                             ("SB-N", "SB-P(g2)", "SB-R(g2)", "CL(g2)")):
         cut = rows[rows["design_name"] == name].groupby("m")["captured"]
         ax.scatter(cut.mean().index + offset, cut.mean(), s=50,
-                   color=design_color(name), label=name, zorder=3)
+                   color=design_color(name), zorder=3,
+                   label=design_label(name, profile.full_names))
     ax.set_xticks(m)
     ax.set(xlabel="carryover order m the analyst assumes",
            ylabel=r"share of $\tau$ captured", ylim=(0.35, 1.05))
@@ -148,7 +153,7 @@ def fig_truncation(block_c: pd.DataFrame, profile: Profile,
     finish(fig, profile, "When effects linger, switchbacks see only part "
            "of them",
            "Autoregressive carryover; each point averages four horizons.",
-           r"The fixed design CL(g2) stays near 1 (its gap is neighbour "
+           "The fixed cluster design stays near 1 (its gap is neighbour "
            r"spillover). $\varphi = 0.5$.")
     return fig
 
@@ -200,8 +205,8 @@ def fig_coverage(summary: pd.DataFrame, profile: Profile):
     ax.invert_yaxis()
     ax.set_xlabel(r"share of intervals containing $\tau$")
     ax.legend(loc="upper left", fontsize=profile.font_size - 2)
-    finish(fig, profile, "Coverage fails for biased CR and 4-zone CL(g5)",
+    finish(fig, profile, "Coverage fails for biased CR and 4-cluster CL(g5)",
            "Target 95% (dotted line).",
            "World C, 56 days, m = 1, spillover on. CR's intervals centre "
-           "on the wrong value; CL(g5)'s z interval rests on 4 zones.")
+           "on the wrong value; CL(g5)'s z interval rests on 4 clusters.")
     return fig

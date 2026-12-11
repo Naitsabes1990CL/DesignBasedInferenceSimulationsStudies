@@ -12,10 +12,10 @@ over for m days, and outcomes are autocorrelated at lags 1 and 7. The
 designs are:
 
 - complete randomization of flights (CR)
-- cluster randomization of zones of routes (CL)
+- cluster randomization of clusters of routes (CL)
 - a network-wide switchback (SB-N, Bojinov et al.)
 - a two-pod switchback (SB-P)
-- an independent switchback per zone (SB-R)
+- an independent switchback per cluster (SB-R)
 
 Each design is analysed with a Horvitz–Thompson estimator, a z-test
 with a conservative variance bound and a Fisher randomization test.
@@ -66,7 +66,7 @@ numbers use the Fisher randomization test.
 
 ## Walkthrough notebooks
 
-1. `01_dgp_and_geometry` — the network, spillover, zones, noise, carryover
+1. `01_dgp_and_geometry` — the network, spillover, clusters, noise, carryover
 2. `02_assignment_mechanisms` — the five designs, drawn and counted
 3. `03_design_and_identifying_assumptions` — what each design assumes; bias
 4. `04_estimators_and_standard_errors` — HT, variance bounds, z-test, FRT
@@ -78,7 +78,7 @@ numbers use the Fisher randomization test.
 ```
 ├── data/              # Study results (not versioned; run src/run_study.py)
 ├── logic/             # All reusable code
-│   ├── dgp/           # Network, zones, noise, carryover, the two worlds
+│   ├── dgp/           # Network, clusters, noise, carryover, the two worlds
 │   ├── designs/       # The five assignment mechanisms
 │   ├── estimators/    # Horvitz–Thompson, variance bounds, z-test, FRT
 │   ├── experiments/   # Monte Carlo engine: effect injection, grid, runner
