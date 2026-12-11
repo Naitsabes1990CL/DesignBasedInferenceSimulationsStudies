@@ -1,0 +1,41 @@
+# Medium post: working outline
+
+Draft sections for a Medium article on the study. Status: sections 1-3
+drafted; figures N1-N2 and tables T1-T3 built. Headline numbers use the
+Fisher randomization test (FRT).
+
+**Working title.** Switchbacks on an airline network: replicating
+Bojinov et al. and testing it against four rival designs
+
+**Question.** On an airline network with constant or heterogeneous
+treatment effects, which assignment design recovers the effect, gives
+an honest test and needs the fewest days? How should a team choose?
+
+**Target.** About 3,500 words (14 minutes), one image every 300 to 400
+words. Medium has no tables or LaTeX, so tables and equations ship as
+images from `src/make_figures.py`. Images live in `figures/post/`, and
+captions and alt text in `figures/captions.md`.
+
+## Sections
+
+| # | File | Section | Words | Figures and tables |
+|---|---|---|---|---|
+| 1 | `01_hook.md` | The question, and the answer up front | 300 | F5 trade-off |
+| 2 | `02_designs.md` | Five ways to flip the coin | 400 | F2 designs, T1 design table |
+| 3 | `03_world.md` | The simulated airline | 450 (draft: 770) | F1 network, T2 parameters |
+| 4 | `04_estimators.md` | Bojinov's toolkit: points, windows, HT, two tests | 550 | N1 (`13_carryover_window`), E1-E2 equations, F8 FRT |
+| 5 | `05_bias.md` | Who estimates the right thing? | 400 | F3 effect decomposition, F4 distributions |
+| 6 | `06_days.md` | How many days? | 400 | F6 power by horizon, T3 scorecard (C and H) |
+| 7 | `07_carryover.md` | Carryover changes the decision | 450 | N2 (`14_days_by_carryover`), F10b truncation |
+| 8 | `08_worlds.md` | Constant against heterogeneous effects | 150 | (row in T3) |
+| 9 | `09_guidance.md` | Choosing a design | 350 | F7 decision table |
+| 10 | `10_limits.md` | What this does not show; code | 150 | none |
+
+F = existing figure in `figures/post`; N = new figure; T = table image;
+E = equation image. F9 (Type I error) and F10a (autocorrelation) are
+optional; F11 and F12 stay in the paper's appendix.
+
+Image files: N1 = `13_carryover_window.png`, N2 =
+`14_days_by_carryover.png`, T1-T3 = `t1_designs.png`,
+`t2_parameters.png`, `t3_scorecard.png`. E1-E2 (equation images) are
+not built; sections 1-3 write the maths as plain text.

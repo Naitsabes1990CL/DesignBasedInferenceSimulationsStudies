@@ -105,3 +105,43 @@ Files: `post/11_se_check.png`, `paper/11_se_check.pdf`
 **Alt text.** Coverage is near 95% except CR (bias) and CL(g5)'s z interval (4 zones).
 
 Files: `post/12_coverage.png`, `paper/12_coverage.pdf`
+
+## 13_carryover_window
+
+**Caption.** One whole-network switchback with carryover m = 2 over 28 days. A day enters the estimate only if its last m + 1 days were all treated or all control; numbers are the weights 1/π.
+
+**Alt text.** Two strips of day cells: the assignment, and below it the days the estimator uses, with the two days after each switch hatched as dropped.
+
+Files: `post/13_carryover_window.png`, `paper/13_carryover_window.pdf`
+
+## 14_days_by_carryover
+
+**Caption.** Days for the randomization test to reach 80% power at τ = 0.47 against the carryover order m, world C.
+
+**Alt text.** SB-N rises from 46 to 92 to 122 days; the zoned switchbacks need 28 days or fewer up to m = 1 and about 55 at m = 2; CR and CL never get there.
+
+Files: `post/14_days_by_carryover.png`, `paper/14_days_by_carryover.pdf`
+
+## t1_designs
+
+**Caption.** The five designs at m = 1, 56 days and zones of two routes.
+
+**Alt text.** A table of what each design randomizes, its independent coins, its assumption and its expected bias.
+
+Files: `post/t1_designs.png`, `paper/t1_designs.pdf`
+
+## t2_parameters
+
+**Caption.** Settings of the simulation.
+
+**Alt text.** A two-column table of the network, spillover, effect, noise, carryover and Monte Carlo settings.
+
+Files: `post/t2_parameters.png`, `paper/t2_parameters.pdf`
+
+## t3_scorecard
+
+**Caption.** Scorecard of the five designs in worlds C and H, randomization test, m = 1.
+
+**Alt text.** A table showing near-identical false-positive rates, power and days in the two worlds.
+
+Files: `post/t3_scorecard.png`, `paper/t3_scorecard.pdf`

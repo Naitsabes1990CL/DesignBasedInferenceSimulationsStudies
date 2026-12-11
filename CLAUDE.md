@@ -45,6 +45,7 @@ Type I error, power, days to 80 % power and MDE per design and world.
 │   │   ├── sample_size.py # Required horizon T80, MDE
 │   │   ├── scorecard.py   # Per-design scorecard and ranking
 │   │   ├── decomposition.py  # Parts of tau captured / lost per design
+│   │   ├── post_tables.py # Article tables T1-T3, days by carryover
 │   │   └── showcase.py    # One experiment with both tests, kept whole
 │   └── viz/               # Charts only; computes nothing
 │       ├── style.py       # Palette, design hues, rcParams
@@ -55,6 +56,8 @@ Type I error, power, days to 80 % power and MDE per design and world.
 │       ├── export.py      # save_figure -> figures/post|paper
 │       ├── story_figures.py     # Figures 1-4: network to bias
 │       ├── result_figures.py    # Figures 5-7: trade-off, power, table
+│       ├── carryover_figures.py # N1-N2: estimator window, days vs m
+│       ├── table_figures.py     # fig_table: tables drawn as images
 │       └── technical_figures.py # Figures 8-12: tests and checks
 ├── notebooks/             # Step-by-step walkthroughs (illustration only)
 │   ├── 01_dgp_and_geometry.ipynb
@@ -66,6 +69,7 @@ Type I error, power, days to 80 % power and MDE per design and world.
 │   ├── post/              # PNG for the Medium article
 │   ├── paper/             # PDF, Computer Modern, for the manuscript
 │   └── captions.md        # Captions and alt text, generated
+├── medium/                # Medium article: outline, section drafts
 ├── references/            # Papers, study guides, Study_Spec.md
 ├── src/                   # Scripts and entrypoints
 │   ├── run_study.py       # python -m src.run_study [--pilot|--showcase]

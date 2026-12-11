@@ -60,3 +60,24 @@ def test_decision_table_draws_every_cell():
     fig = fig_decision_table(rows, profile)
     texts = [t.get_text() for t in fig.axes[0].texts]
     assert texts.count("SB-N") == 3
+
+
+def test_parameter_table_reads_the_specs():
+    from logic.analysis.post_tables import parameter_table
+    from logic.dgp import build_world
+
+    table = parameter_table(build_world("C").network)
+    settings = dict(zip(table["Component"], table["Setting"]))
+    assert "τ = 1.55·θ" in settings["Global effect"]
+    assert "100 daily flights" in settings["Network"]
+
+
+def test_fig_table_wraps_long_cells():
+    profile = use_profile("post")
+    frame = pd.DataFrame({"a": ["short", "x " * 80], "b": ["1", "2"]})
+    from logic.viz.table_figures import fig_table
+
+    fig = fig_table(frame, profile, "T", widths=(0.8, 0.2))
+    long_cell = [t.get_text() for t in fig.axes[0].texts
+                 if t.get_text().startswith("x")][0]
+    assert long_cell.count("\n") >= 2
