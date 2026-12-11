@@ -21,7 +21,7 @@ figcaption { font-size: 15px; color: #6b6b6b; text-align: center; }
 <p>Switchback experiments are the usual way around this. Instead of splitting flights, they move the whole network, or large parts of it, between treatment and control over time. Bojinov, Simchi-Levi and Zhao (<em>Management Science</em>, 2023) worked out how often such a design should switch when the effect of a change lingers for a few days, and how to analyse it without a model of the outcomes. We replicate their design and test it against four alternatives on a simulated airline network: complete randomization of flights, randomization of fixed zones of routes, a switchback of two pods in opposite phase, and a switchback in which each zone flips its own coin.</p>
 <p>The chart below scores eleven variants of these five designs on the two things the airline cares about: whether the estimate centres on the true effect, and how long the test must run to detect it.</p>
 <figure>
-<img src="https://raw.githubusercontent.com/Naitsabes1990CL/DesignBasedInferenceSimulationsStudies/develop/figures/post/05_tradeoff.png" alt="Scatter plot of bias against days to 80% power for eleven design variants.">
+<img src="https://raw.githubusercontent.com/Naitsabes1990CL/DesignBasedInferenceSimulationsStudies/main/figures/post/05_tradeoff.png" alt="Scatter plot of bias against days to 80% power for eleven design variants.">
 <figcaption>Each dot is a design. Across: bias as a share of the true effect. Up: days until the test detects an effect of 0.47 with 80 % probability. Lower left is better.</figcaption>
 </figure>
 
@@ -35,7 +35,7 @@ figcaption { font-size: 15px; color: #6b6b6b; text-align: center; }
 <h2>Five ways to flip the coin</h2>
 <p>Every design in this comparison works with the same data: 100 flights observed once a day for 56 days. What differs is what a single coin flip decides.</p>
 <figure>
-<img src="https://raw.githubusercontent.com/Naitsabes1990CL/DesignBasedInferenceSimulationsStudies/develop/figures/post/02_designs.png" alt="Five strips of treatment assignments over 56 days, one per design.">
+<img src="https://raw.githubusercontent.com/Naitsabes1990CL/DesignBasedInferenceSimulationsStudies/main/figures/post/02_designs.png" alt="Five strips of treatment assignments over 56 days, one per design.">
 <figcaption>One random assignment per design. Rows are flights from north to south, columns are days, blue is treated.</figcaption>
 </figure>
 
@@ -45,14 +45,14 @@ figcaption { font-size: 15px; color: #6b6b6b; text-align: center; }
 <p><strong>The pod switchback (SB-P)</strong> splits the zones into two pods once, at random. At every switch point one pod is treated and the other is control. Every day therefore has a treated half and a control half of the network, and a shock that hits the whole network on that day cancels out of their difference.</p>
 <p><strong>The regional switchback (SB-R)</strong> gives each zone its own coin at every switch point: 10 zones times 54 points, or 540 coins.</p>
 <figure>
-<img src="https://raw.githubusercontent.com/Naitsabes1990CL/DesignBasedInferenceSimulationsStudies/develop/figures/post/t1_designs.png" alt="Table comparing the five designs.">
+<img src="https://raw.githubusercontent.com/Naitsabes1990CL/DesignBasedInferenceSimulationsStudies/main/figures/post/t1_designs.png" alt="Table comparing the five designs.">
 </figure>
 
 <p>The coin count drives precision and the assumption decides bias. CR has 100 coins but assumes away same-route spillover, and it loses 36 % of the effect. SB-N assumes the least about space but has only 54 coins, each of which moves all 100 flights at once. The zoned switchbacks sit in between: each route stays inside one zone, and they still flip a coin per pod or per zone at every switch point. They give up neighbour spillover on the links their zones cut, which here is worth about 1.5 % of the effect.</p>
 <h2>The simulated airline</h2>
 <p>To score a design we need a world where the true effect is known. Ours is modelled loosely on the Chilean domestic market: one hub and 20 spoke routes ordered from north to south, with 2 to 12 daily flights per route and 100 flights in total. The unit of observation is a flight on a day.</p>
 <figure>
-<img src="https://raw.githubusercontent.com/Naitsabes1990CL/DesignBasedInferenceSimulationsStudies/develop/figures/post/01_network.png" alt="The hub-and-spoke network with its two spillover channels.">
+<img src="https://raw.githubusercontent.com/Naitsabes1990CL/DesignBasedInferenceSimulationsStudies/main/figures/post/01_network.png" alt="The hub-and-spoke network with its two spillover channels.">
 </figure>
 
 <h3>The effect the airline wants</h3>
@@ -75,7 +75,7 @@ figcaption { font-size: 15px; color: #6b6b6b; text-align: center; }
 <p>A switch keeps acting for m more days, with the effect spread over the m + 1 days in weights proportional to 0.5^k for k = 0, …, m. We run m = 0, 1 and 2; section 7 shows how much the choice of m changes the ranking.</p>
 <p>The analysis is design-based, as in Bojinov et al.: the outcomes are fixed numbers and only the assignment is random. For each design, world, carryover order and horizon (28, 56, 112 or 224 days) we draw 1,000 assignments and record what the estimator and both tests report.</p>
 <figure>
-<img src="https://raw.githubusercontent.com/Naitsabes1990CL/DesignBasedInferenceSimulationsStudies/develop/figures/post/t2_parameters.png" alt="Table of the simulation settings.">
+<img src="https://raw.githubusercontent.com/Naitsabes1990CL/DesignBasedInferenceSimulationsStudies/main/figures/post/t2_parameters.png" alt="Table of the simulation settings.">
 </figure>
 
 

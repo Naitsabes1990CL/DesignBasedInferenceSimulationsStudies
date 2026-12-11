@@ -3,7 +3,7 @@
 Usage (from the repo root)::
 
     python -m src.build_medium                    # images from GitHub
-    python -m src.build_medium --branch main      # another branch
+    python -m src.build_medium --branch develop   # another branch
     python -m src.build_medium --repo owner/name  # another repository
 
 The GitHub repository defaults to the clone's ``origin`` remote, so a
@@ -138,7 +138,7 @@ def render(markdown: str, image_root: str) -> str:
     return mistune.html(text)
 
 
-def build(repo: str, branch: str = "develop", folder: Path = MEDIUM
+def build(repo: str, branch: str = "main", folder: Path = MEDIUM
           ) -> dict[str, Path]:
     """Write ``post.html`` (GitHub images) and ``post_local.html``.
 
@@ -169,7 +169,7 @@ def build(repo: str, branch: str = "develop", folder: Path = MEDIUM
 def main(argv: list[str] | None = None) -> int:
     """Build both HTML files and print their paths."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--branch", default="develop",
+    parser.add_argument("--branch", default="main",
                         help="branch the GitHub image URLs point at")
     parser.add_argument("--repo", default=None,
                         help="GitHub owner/name (default: origin)")
