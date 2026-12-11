@@ -106,6 +106,36 @@ figcaption { font-size: 15px; color: #6b6b6b; text-align: center; }
 </figure>
 
 <p>On that experiment the FRT gives p = 0.010 and the z-test p = 0.058, so at the 5 % level the FRT detects the effect and the z-test misses it. Across all replications, the FRT's false-positive rate stayed between 3.4 % and 6.2 % for every design that can reject, in both worlds. It also needs fewer days: 92 for SB-N instead of 162, 28 or fewer for SB-P(g2) instead of 44, and 39 for SB-R(g2) instead of 45. Testing each candidate effect and keeping the ones the FRT does not reject gives a confidence interval as well. Every result from here on uses the FRT.</p>
+<h2>Who estimates the right thing?</h2>
+<figure>
+<img src="../figures/post/03_effect_decomposition.png" alt="Share of the true effect each design recovers, by channel.">
+<figcaption>Share of the true effect each design's estimate centres on, split by channel. Hatched parts are lost to interference. Exact formulas, carryover m = 1.</figcaption>
+</figure>
+
+<p>The chart draws the formulas of section 3 for the five main designs. Each bar splits τ = 1.55θ into the direct effect θ, the same-route spillover 0.5θ and the neighbour spillover 0.05θ. Every design recovers the direct effect. Complete randomization loses both spillover channels and centres on 64 % of τ. The zoned designs switch whole routes together, so they keep the route channel and lose only part of the neighbour channel: 1.6 % of τ for the pod switchback and cluster randomization, 1.5 % for the regional switchback. SB-N switches every flight at once and recovers all of it.</p>
+<figure>
+<img src="../figures/post/04_sampling_distributions.png" alt="Histograms of 1,000 estimates per design.">
+<figcaption>Estimates from 1,000 simulated 56-day experiments per design. The dashed line is the true effect, 0.47. World C, θ = 0.3, m = 1.</figcaption>
+</figure>
+
+<p>A bias moves the whole distribution, and the noise sets its width. Complete randomization sits a third to the left of the truth. The two zoned switchbacks are centred close to it and are the narrowest, with standard deviations of 0.12 and 0.13. SB-N is centred on the truth but almost twice as wide, at 0.21, and cluster randomization is the widest at 0.39. The bias printed on each panel is an average over 1,000 runs and carries a simulation error of 1 to 3 points, which is why SB-P(g2) shows −3 % against an exact −1.6 %. The scorecard in section 6 uses the exact values.</p>
+<p>An airline runs one experiment, so what matters is how far a single estimate typically lands from the truth. That distance combines both parts, as the root mean squared error √(bias² + SD²). For SB-P(g2) the bias is −0.0075 and the SD 0.124, which gives 0.12. For SB-N, with no bias, it is the SD, 0.21. For complete randomization a bias of −0.17 and an SD of 0.18 give 0.25. The pod switchback's small bias therefore costs almost nothing, and its typical error is about half of SB-N's. Counting misses gives the same order: an estimate lands 20 % or more below the truth in 24 % of SB-P(g2) experiments, 26 % for SB-R(g2), 35 % for SB-N, 43 % for CL(g2) and 65 % for CR.</p>
+<p>Bias does not break the test of &quot;no effect&quot;. A rule that changes nothing also spills nothing, so complete randomization's randomization test still raises a false alarm only 4.0 % of the time. The interval is what suffers. In 200 runs per experiment length, its 95 % interval contained the true effect in only 84 % to 88 % of runs, while the switchbacks' intervals did so in 92.5 % to 97 %, within simulation error of 95 %.</p>
+<h2>How many days?</h2>
+<figure>
+<img src="../figures/post/06_power_by_horizon.png" alt="Power against experiment length for the five main designs.">
+<figcaption>Power of the randomization test against experiment length. τ = 0.47, m = 1, world C.</figcaption>
+</figure>
+
+<p>Power is the share of experiments in which the test detects the effect at the 5 % level. We ran every design for 28, 56, 112 and 224 days and read off the length at which power reaches 80 %, interpolating between those lengths on a log scale. The pod switchback is already past 80 % at the shortest length (82 % at 28 days), so we report it as 28 days or fewer. The regional switchback rises from 66 % at 28 days to 95 % at 56 and crosses 80 % at about 39 days. SB-N rises from 58 % at 56 days to 89 % at 112 and crosses at about 92. Complete randomization stays between 31 % and 37 % at every length, and cluster randomization between 9 % and 14 %.</p>
+<p>The flat lines follow from the noise of section 3. A longer experiment only averages away noise that changes from day to day. The switchbacks' standard deviation shrinks roughly with the square root of the length: from 28 to 224 days, eight times as long, SB-N's falls from 0.34 to 0.11 and SB-P(g2)'s from 0.18 to 0.06, both by about a factor of three (√8 ≈ 2.8). Complete randomization stays at 0.18 and cluster randomization at 0.38 to 0.40. Their treated and control groups are fixed for the whole test, so the route and flight levels that separate the groups are the same on every day, and adding days does not remove them. Complete randomization is also centred on 0.30 rather than 0.47, so it is trying to detect a smaller effect.</p>
+<p>Among the switchbacks, speed follows the noise in each comparison. SB-N compares days when the whole network was treated with days when none of it was, so the network-wide daily shock (standard deviation 0.5) enters every comparison, and it has only 54 coins to average over. The pod switchback compares two halves of the network on the same day, so that shock cancels. The regional switchback has 540 coins, one per zone and block, and on most days about half the zones are treated, so the shock largely cancels there too.</p>
+<figure>
+<img src="../figures/post/t3_scorecard.png" alt="Scorecard of the five designs in worlds C and H.">
+<figcaption>The five designs in both worlds. Randomization test, m = 1.</figcaption>
+</figure>
+
+<p>The scorecard collects these results. Every false-positive rate lies between 3.4 % and 6.2 %, inside the 3.2 % to 6.8 % range that an exact 5 % test produces in 1,000 runs, so no design's test raises false alarms more often than it should. The designs differ in what they estimate and in how many days they need to estimate it. Section 8 returns to the world H column.</p>
 <h2>Carryover changes the decision</h2>
 <p>So far m was a number we chose. In practice nobody knows how many days a fare change keeps moving bookings. That raises two questions: what does a longer carryover cost each design, and what happens when the true carryover outlasts the m we assumed?</p>
 <h3>The price of a longer memory</h3>
