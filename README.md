@@ -34,12 +34,24 @@ python -m src.smoke                 # one pass through every layer (~10 s)
 pytest src/tests                    # full test suite (~1 min)
 python -m src.run_study --pilot     # 50 reps per cell (~2 min)
 python -m src.run_study --jobs 4    # full study, 1,000 reps (~1 h)
+python -m src.run_study --showcase  # replication-level rows, 5 cells
+python -m src.make_figures          # figures/post (PNG), figures/paper (PDF)
 ```
 
 The full study writes `data/results/summary_A.csv`, `summary_B.csv`
 and `summary_C.csv`; the notebooks read them. `data/` is not versioned,
 so run the study once before opening notebooks 3–5. Use fewer `--jobs`
 on machines with little memory.
+
+## Figures
+
+`figures/` holds the publication figures and is versioned, so a text
+that cites them points at fixed files. Each figure is drawn by one
+function in `logic/viz/` and exported twice: `figures/post/*.png` for a
+Medium article (takeaway title inside the image, 1,400 px wide) and
+`figures/paper/*.pdf` for a LaTeX manuscript (Computer Modern, no
+title). Captions and alt text are in `figures/captions.md`. Headline
+numbers use the Fisher randomization test.
 
 ## Walkthrough notebooks
 
@@ -62,9 +74,10 @@ on machines with little memory.
 │   ├── analysis/      # Bias, Type I error, power, required days, MDE
 │   ├── viz/           # Chart style and plotting functions
 │   └── data_io.py     # CSV save/load for results
+├── figures/           # Publication figures: post/ PNG, paper/ PDF
 ├── notebooks/         # Five step-by-step walkthroughs, 01 to 05
 ├── references/        # Papers, study guides and the study spec
-├── src/               # run_study.py, smoke.py and tests/
+├── src/               # run_study.py, make_figures.py, smoke.py, tests/
 ├── CHANGELOG.md       # What each feature branch added
 ├── requirements.txt
 └── CLAUDE.md          # Coding conventions and the full module map

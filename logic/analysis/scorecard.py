@@ -47,8 +47,9 @@ def design_scorecard(summary: pd.DataFrame, world: str, m: int,
         One row per design: ``rel_bias`` (Monte Carlo bias / τ) and its
         ``rel_bias_se``, ``rel_bias_closed`` (closed form), ``size``,
         ``oversized``, ``coverage``, ``power``, ``mde_tau``,
-        ``t_required`` (``inf`` when not reached within the grid) and
-        ``independent_draws``.
+        ``t_required`` (``inf`` when not reached within the grid), its
+        ``t_censoring`` flag (``"<="`` when already reached at the
+        shortest horizon) and ``independent_draws``.
     """
     scope = _scenario(summary, world=world, m=m, spillover=spillover)
     at_t = _scenario(scope, n_periods=n_periods)
@@ -71,6 +72,7 @@ def design_scorecard(summary: pd.DataFrame, world: str, m: int,
     horizons = horizons.set_index("design_name")
     table["t_required"] = horizons["t_required"].where(
         horizons["censoring"] != ">", np.inf)
+    table["t_censoring"] = horizons["censoring"]
     return table.reset_index().sort_values("design_name", kind="stable")
 
 

@@ -247,3 +247,53 @@ truncation share 1 − φ^(m+1), and why the CR and CL MDE is flat in T.
 Removed stock phrasing, decorative bold and dashes. Rechecked every
 quoted number against the outputs, and corrected CL(g5)'s smallest
 FRT p-value to 1/3.
+
+## feature/figures — publication figures
+
+**Objective.** Replace the notebook charts with a figure set that can
+go into a Medium article now and a paper later: one message per image,
+takeaway titles, direct labels, and one drawing function per figure
+for both outputs.
+
+**Changes.**
+- `logic/viz/profiles.py`: two output profiles. `post` uses sans-serif
+  type sized for a phone and puts the takeaway title, a subtitle and a
+  source line inside the image, wrapped to its width. `paper` uses
+  Computer Modern (`cmr10`, mathtext `cm`) at 9 pt with no title.
+- `logic/viz/export.py`: `save_figure` writes `figures/post/<name>.png`
+  (1,400 px) or `figures/paper/<name>.pdf`. Run-dependent metadata is
+  stripped, so unchanged figures regenerate byte for byte.
+- `logic/viz/story_figures.py`, `result_figures.py`,
+  `technical_figures.py`: 13 figures.
+  - Network with spillover callouts.
+  - The five designs on one time axis.
+  - Where the effect goes: captured and lost parts of τ.
+  - Sampling distributions against τ.
+  - Bias against days to 80 % power, with a broken x-axis and a 2 %
+    tolerance line.
+  - Power against horizon.
+  - A decision table.
+  - One randomization test drawn out.
+  - Type I error, autocorrelation, carryover truncation, SE check and
+    coverage.
+- `logic/analysis/decomposition.py`: `effect_decomposition` splits each
+  design's closed-form bias by channel (route, neighbour).
+- `logic/analysis/showcase.py`: `frt_example` runs one experiment and
+  keeps every redrawn estimate.
+- `logic/experiments/grid.py`: `showcase_cells`, the five main designs
+  in the reference scenario. `src/run_study.py --showcase` saves their
+  replication-level estimates to `data/results/showcase.csv`.
+- `logic/analysis/scorecard.py`: keeps the `t_censoring` flag, so
+  figures can mark "28 days or fewer".
+- `src/make_figures.py`: regenerates every figure and
+  `figures/captions.md`, which holds the captions and alt text.
+- `figures/` is versioned (1.6 MB).
+- Tests: decomposition against the closed form, both profiles, export,
+  decision table.
+
+**Choices.**
+- Headline numbers use the Fisher randomization test.
+- Paper figures use a serif face to match LaTeX.
+- Every title and caption was checked against the plotted numbers.
+  Draft titles for the autocorrelation, truncation, SE and coverage
+  figures overstated their results and were rewritten.

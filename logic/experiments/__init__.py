@@ -21,6 +21,7 @@ from .grid import (
     block_a,
     block_b,
     block_c,
+    showcase_cells,
 )
 from .injection import InjectedBatch, inject
 from .oracle import crossing_share, empirical_bias, predicted_bias, truth
@@ -56,5 +57,6 @@ __all__ = [
     "predicted_bias",
     "run_cell",
     "run_grid",
+    "showcase_cells",
     "truth",
 ]

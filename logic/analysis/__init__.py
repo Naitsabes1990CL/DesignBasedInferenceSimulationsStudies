@@ -7,6 +7,7 @@ effect size; `type_one_error`, `power_curves`, `required_horizon` and
 `minimum_detectable_effect` read that summary.
 """
 
+from .decomposition import PARTS, effect_decomposition
 from .metrics import (
     ALPHA,
     CELL_KEYS,
@@ -21,10 +22,13 @@ from .sample_size import (
     minimum_detectable_effect,
     required_horizon,
 )
+from .showcase import FrtExample, frt_example
 from .scorecard import SIZE_TOLERANCE, design_scorecard, recommend
 
 __all__ = [
     "ALPHA",
+    "FrtExample",
+    "PARTS",
     "CELL_KEYS",
     "SCENARIO_KEYS",
     "SIZE_TOLERANCE",
@@ -32,6 +36,8 @@ __all__ = [
     "TESTS",
     "binomial_band",
     "design_scorecard",
+    "effect_decomposition",
+    "frt_example",
     "minimum_detectable_effect",
     "power_curves",
     "recommend",

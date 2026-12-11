@@ -122,6 +122,27 @@ def block_c() -> list[Cell]:
                   regime=CarryoverRegime.AUTOREGRESSIVE.value)
 
 
+def showcase_cells(world: str = "C", m: int = 1, n_periods: int = 56
+                   ) -> list[Cell]:
+    """The five main designs in one block-A scenario, for figures.
+
+    Their replication-level estimates (not just summaries) are kept, so
+    figures can show whole sampling distributions.
+
+    Args:
+        world: World key.
+        m: Carryover order.
+        n_periods: Horizon in days.
+
+    Returns:
+        One cell per design family, zoned designs at `DEFAULT_G`.
+    """
+    variants = [("CR", 1), ("CL", DEFAULT_G), ("SB-N", 1),
+                ("SB-P", DEFAULT_G), ("SB-R", DEFAULT_G)]
+    return [Cell("A", world, m, n_periods, code, g)
+            for code, g in variants]
+
+
 BLOCKS = {"A": block_a, "B": block_b, "C": block_c}
 """Block builders by name."""
 
