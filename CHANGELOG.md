@@ -297,3 +297,33 @@ for both outputs.
 - Every title and caption was checked against the plotted numbers.
   Draft titles for the autocorrelation, truncation, SE and coverage
   figures overstated their results and were rewritten.
+
+## feature/notebook-figures — notebooks use the publication figures
+
+**Objective.** Show the same figures in the walkthrough notebooks as in
+the article and the paper.
+
+**Changes.**
+- Every notebook applies the `post` profile in its setup cell and draws
+  with the functions in `logic/viz/story_figures.py`,
+  `result_figures.py` and `technical_figures.py`.
+  - 01: the network figure replaces the network and flights-per-route
+    panels.
+  - 02: the five-design figure replaces the assignment grids.
+  - 03: adds where the effect goes and the sampling distributions
+    (which need `python -m src.run_study --showcase`), each with a
+    short paragraph.
+  - 04: draws the §4.1 experiment's randomization test and adds the SE
+    check and the coverage figure. The Type I error figure replaces the
+    two-world dot plot; the table below it still covers both worlds.
+  - 05: adds the trade-off chart after the FRT scorecard, the
+    autocorrelation and truncation figures, and the decision table.
+    Power against horizon replaces the days-to-80 % bars, and the §5.3
+    text now describes it.
+- Kept the charts with no publication counterpart: bias against
+  crossing share, power curves by world and m, MDE by horizon, the
+  series and ACF, carryover weights and window probabilities.
+- The decision-table rows moved from `src/make_figures.py` to
+  `logic/viz/result_figures.DECISIONS`, so notebooks import them from
+  `logic/`. `make_figures` now takes the size band from
+  `binomial_band`.

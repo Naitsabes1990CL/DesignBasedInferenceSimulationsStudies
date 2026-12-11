@@ -21,7 +21,11 @@ from collections.abc import Callable, Iterator
 import numpy as np
 import pandas as pd
 
-from logic.analysis import design_scorecard, effect_decomposition
+from logic.analysis import (
+    binomial_band,
+    design_scorecard,
+    effect_decomposition,
+)
 from logic.analysis.showcase import frt_example
 from logic.data_io import load
 from logic.dgp import build_world, make_partition
@@ -36,23 +40,6 @@ SCENARIO = {"world": "C", "m": 1, "n_periods": 56, "spillover": "on"}
 
 THETA = 0.3
 """Reference direct effect; τ = 1.55 θ ≈ 0.47."""
-
-DECISIONS: list[tuple[str, str, str]] = [
-    ("Treatment spills over within routes and you can switch prices "
-     "daily", "SB-P(g2)", "bias under 2% of the effect; about 4 weeks to "
-     "detect it"),
-    ("Same, but zones cannot be run in opposite phase", "SB-R(g2)",
-     "bias under 2%; about 6 weeks"),
-    ("The whole network must be on or off together", "SB-N",
-     "no spillover bias; about 13 weeks, and less precise"),
-    ("Prices must stay fixed for the whole test", "CL(g2) + FRT",
-     "under 2% bias, but no reliable detection within 32 weeks"),
-    ("You plan to randomize individual flights", "avoid (CR)",
-     "a third of the effect is lost to same-route spillover"),
-    ("Effects may outlast the carryover you assume", "a larger m",
-     "a slowly fading effect is seen about 75% at m = 1, 88% at m = 2"),
-]
-"""Rows of figure 7; numbers come from the FRT scorecard at m = 1."""
 
 CAPTIONS: dict[str, tuple[str, str]] = {
     "01_network": (
@@ -153,8 +140,7 @@ def _builders() -> dict[str, Callable[[Profile], object]]:
                             SCENARIO["n_periods"], THETA, test="frt")
     net = build_world("C").network
     main = _scenario(a)[lambda f: f["design_name"].isin(sf.MAIN_DESIGNS)]
-    reps = int(ref["n_reps"].iloc[0])
-    half = 2.576 * np.sqrt(0.05 * 0.95 / reps)
+    band = binomial_band(0.05, int(ref["n_reps"].iloc[0]))
     return {
         "01_network": lambda p: sf.fig_network(net, make_partition(net, 2),
                                                p),
@@ -165,10 +151,10 @@ def _builders() -> dict[str, Callable[[Profile], object]]:
             load("showcase"), p, THETA),
         "05_tradeoff": lambda p: rf.fig_tradeoff(card, p),
         "06_power_by_horizon": lambda p: rf.fig_power_by_horizon(main, p),
-        "07_decision_table": lambda p: rf.fig_decision_table(DECISIONS, p),
+        "07_decision_table": lambda p: rf.fig_decision_table(rf.DECISIONS, p),
         "08_frt_example": lambda p: tf.fig_frt_example(frt_example(), p),
         "09_type_one_error": lambda p: tf.fig_type_one_error(
-            null, (0.05 - half, 0.05 + half), p),
+            null, band, p),
         "10a_autocorrelation": lambda p: tf.fig_autocorrelation(
             load("summary_B"), p),
         "10b_truncation": lambda p: tf.fig_truncation(load("summary_C"), p),
