@@ -16,6 +16,14 @@ words. Medium has no tables or LaTeX, so tables and equations ship as
 images from `src/make_figures.py`. Images live in `figures/post/`, and
 captions and alt text in `figures/captions.md`.
 
+## Publishing
+
+Run `python -m src.build_medium`, open `medium/post.html` in a browser,
+select all, copy and paste into a new Medium story. Images load from
+the public GitHub copies in `figures/post` (branch `develop` by
+default; `--branch main` after merging). `medium/post_local.html` uses
+local image paths, for checking the layout before pushing.
+
 ## Sections
 
 | # | File | Section | Words | Figures and tables |

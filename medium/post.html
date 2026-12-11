@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Switchbacks on an airline network: replicating Bojinov et al. and testing it against four rival designs</title>
+<style>
+body { max-width: 700px; margin: 3em auto; padding: 0 1em;
+        font: 20px/1.6 Georgia, serif; color: #242424; }
+h1, h2, h3 { font-family: Helvetica, Arial, sans-serif; }
+figure { margin: 2em 0; }
+img { max-width: 100%; }
+figcaption { font-size: 15px; color: #6b6b6b; text-align: center; }
+</style>
+</head>
+<body>
+<!-- Select all, copy and paste into a new Medium story. -->
+<h1>Switchbacks on an airline network: replicating Bojinov et al. and testing it against four rival designs</h1>
+<p><em>Five ways to run an experiment when flights interfere with each other, and how to choose between them.</em></p>
+<p>An airline wants to know whether a new fare rule raises revenue per flight. The standard A/B test splits the flights in two: half get the new rule, half keep the old one, and the difference between the two averages is the effect. On an airline network that difference is wrong by a wide margin. In the simulation below it recovers 64 % of the true effect.</p>
+<p>The cause is interference. Passengers move between flights on the same route, so treating one flight also changes the outcomes of the others on its route, and to a lesser degree those on routes to neighbouring regions. In our network these spillovers make up 35 % of the effect of switching the rule on everywhere. When half the flights on a route are treated, the spillover lifts the control flights about as much as the treated ones, and it drops out of their difference. Section 3 works out why what remains is 64 % of the answer.</p>
+<p>Switchback experiments are the usual way around this. Instead of splitting flights, they move the whole network, or large parts of it, between treatment and control over time. Bojinov, Simchi-Levi and Zhao (<em>Management Science</em>, 2023) worked out how often such a design should switch when the effect of a change lingers for a few days, and how to analyse it without a model of the outcomes. We replicate their design and test it against four alternatives on a simulated airline network: complete randomization of flights, randomization of fixed zones of routes, a switchback of two pods in opposite phase, and a switchback in which each zone flips its own coin.</p>
+<p>The chart below scores eleven variants of these five designs on the two things the airline cares about: whether the estimate centres on the true effect, and how long the test must run to detect it.</p>
+<figure>
+<img src="https://raw.githubusercontent.com/Naitsabes1990CL/DesignBasedInferenceSimulationsStudies/develop/figures/post/05_tradeoff.png" alt="Scatter plot of bias against days to 80% power for eleven design variants.">
+<figcaption>Each dot is a design. Across: bias as a share of the true effect. Up: days until the test detects an effect of 0.47 with 80 % probability. Lower left is better.</figcaption>
+</figure>
+
+<ul>
+<li>The zoned switchbacks sit in the corner. The pod switchback with zones of two routes needs 28 days or fewer and the regional switchback about 39, both with a bias of about 1.5 %.</li>
+<li>Bojinov et al.'s whole-network switchback is the only unbiased design, but it needs about 92 days.</li>
+<li>Randomizing flights loses a third of the effect. Fixing zones for the whole test is nearly unbiased but never reaches 80 % power within 224 days.</li>
+<li>The ranking is the same whether every flight responds alike or the effect varies from flight to flight. What can change it is carryover, the number of days an effect lingers after a switch.</li>
+</ul>
+<p>The rest of the post builds up to that chart: the five designs, the simulated network, the estimator and the two tests from the paper, the results, the role of carryover, and a short guide to choosing a design.</p>
+<h2>Five ways to flip the coin</h2>
+<p>Every design in this comparison works with the same data: 100 flights observed once a day for 56 days. What differs is what a single coin flip decides.</p>
+<figure>
+<img src="https://raw.githubusercontent.com/Naitsabes1990CL/DesignBasedInferenceSimulationsStudies/develop/figures/post/02_designs.png" alt="Five strips of treatment assignments over 56 days, one per design.">
+<figcaption>One random assignment per design. Rows are flights from north to south, columns are days, blue is treated.</figcaption>
+</figure>
+
+<p><strong>Complete randomization (CR)</strong> assigns each flight once, for the whole test. It has 100 coins, one per flight, and it assumes that flights do not affect each other, which on this network is false.</p>
+<p><strong>Cluster randomization (CL)</strong> groups neighbouring routes into zones, here zones of two routes (10 zones), and assigns each zone once. All flights on a route share an arm, so same-route spillover stays inside the comparison. The price is 10 coins, and every zone keeps its arm for the whole test.</p>
+<p><strong>The whole-network switchback (SB-N)</strong> is Bojinov et al.'s design. The network is one unit that moves between treatment and control over time. A coin is flipped at each <em>switch point</em>, and its result holds until the next one. With a carryover of m days, their minimax schedule flips a coin every m days, with the first and last blocks twice as long. Over 56 days with m = 1 that gives 54 coins. No treated flight ever flies on the same day as a control flight, so no spillover crosses the comparison.</p>
+<p><strong>The pod switchback (SB-P)</strong> splits the zones into two pods once, at random. At every switch point one pod is treated and the other is control. Every day therefore has a treated half and a control half of the network, and a shock that hits the whole network on that day cancels out of their difference.</p>
+<p><strong>The regional switchback (SB-R)</strong> gives each zone its own coin at every switch point: 10 zones times 54 points, or 540 coins.</p>
+<figure>
+<img src="https://raw.githubusercontent.com/Naitsabes1990CL/DesignBasedInferenceSimulationsStudies/develop/figures/post/t1_designs.png" alt="Table comparing the five designs.">
+</figure>
+
+<p>The coin count drives precision and the assumption decides bias. CR has 100 coins but assumes away same-route spillover, and it loses 36 % of the effect. SB-N assumes the least about space but has only 54 coins, each of which moves all 100 flights at once. The zoned switchbacks sit in between: each route stays inside one zone, and they still flip a coin per pod or per zone at every switch point. They give up neighbour spillover on the links their zones cut, which here is worth about 1.5 % of the effect.</p>
+<h2>The simulated airline</h2>
+<p>To score a design we need a world where the true effect is known. Ours is modelled loosely on the Chilean domestic market: one hub and 20 spoke routes ordered from north to south, with 2 to 12 daily flights per route and 100 flights in total. The unit of observation is a flight on a day.</p>
+<figure>
+<img src="https://raw.githubusercontent.com/Naitsabes1990CL/DesignBasedInferenceSimulationsStudies/develop/figures/post/01_network.png" alt="The hub-and-spoke network with its two spillover channels.">
+</figure>
+
+<h3>The effect the airline wants</h3>
+<p>Start with a single flight. Let θ be its direct effect: how much its outcome moves when that flight is treated and nothing else changes, measured in the outcome's own units. Two more quantities describe its surroundings on a given day. The first, s, is the share of the other flights on its route that are treated, a number between 0 and 1. The second, c, is the share of treated flights on the adjacent spokes, weighted by how close they are. With w equal to 1 if the flight itself is treated and 0 if it is not, the part of its outcome that treatment moves is</p>
+<p>θ · (w + 0.5 · s + 0.05 · c).</p>
+<p>The two coefficients are the strengths of the spillovers: treating all of a flight's route-mates is worth half its direct effect, and treating all of its neighbours is worth a twentieth.</p>
+<p>The airline's question compares two situations: the rule live everywhere and the rule live nowhere. Everywhere, w, s and c all equal 1, so the expression is θ · (1 + 0.5 + 0.05). Nowhere, all three are 0 and the expression is 0. Every flight therefore gains the same amount, and the average gain, the global effect, is</p>
+<p>τ = 1.55 · θ.</p>
+<p>So the answer is half again as large as the direct effect, and spillover supplies 0.55 / 1.55, or 35 %, of it.</p>
+<h3>Why randomizing flights recovers 64 %</h3>
+<p>Now suppose we randomize flights, 50 treated and 50 in control, and compare the two averages. Take a treated flight and a control flight on the same route. Each sees roughly half its route-mates treated, so the term 0.5 · s is about the same in both and cancels from their difference, and the same happens to 0.05 · c. What survives is the direct effect θ, and θ / 1.55 is 64.5 % of τ.</p>
+<p>The exact figure is a little lower. The draw is without replacement: a treated flight's route-mates come from 49 other treated flights and 50 control flights, a control flight's from 50 and 49. Treated flights therefore see slightly fewer treated neighbours than control flights, and the expected estimate works out to θ − 0.55 · θ / 99 ≈ 0.994 · θ, or 64.2 % of τ.</p>
+<p>The spillover does not turn into noise that a longer test averages away. It leaves the comparison entirely, so no number of flights or days brings it back.</p>
+<h3>Zones, and what they still lose</h3>
+<p>Cluster designs and zoned switchbacks randomize zones of g neighbouring routes. Every flight on a route shares its zone's arm, so s equals w and same-route spillover is captured in full. Neighbour spillover is the remaining leak. Where two adjacent spokes fall into different zones, the link between them crosses a boundary. The crossing share x is the flight-weighted share of neighbour links that cross. It is 0 when nothing is cut and 1 when every link is; for zones of two routes, x = 0.45.</p>
+<p>In the regional switchback, each zone has its own coin. Across a cut link, the neighbour is treated half the time whatever the flight's own arm, so that slice of the neighbour term cancels, exactly as the route term did under complete randomization. The design loses 0.05 · θ · x = 0.0225 · θ, which is 1.5 % of τ. The cluster design and the pod switchback always treat exactly half of the G = 10 zones, which tilts the draw as before and raises the loss by a factor of G / (G − 1), to 1.6 %. Only the whole-network switchback cuts no link and loses nothing.</p>
+<h3>Noise, worlds and carryover</h3>
+<p>Without treatment, a flight's outcome is the sum of a route level (standard deviation 1), a flight level (0.5), a daily shock shared by the whole network (0.5) and flight-day noise (1). The route and flight levels never change. A design that keeps each flight in one arm for the whole test cannot average them away, which is why complete and cluster randomization stay below 80 % power even at 224 days.</p>
+<p>In world C every flight has the same effect θ. In world H flight effects scatter around θ with a standard deviation of 0.5. The worlds share the baseline and, in the simulation, the assignments, so any difference between their results comes from heterogeneity alone.</p>
+<p>A switch keeps acting for m more days, with the effect spread over the m + 1 days in weights proportional to 0.5^k for k = 0, …, m. We run m = 0, 1 and 2; section 7 shows how much the choice of m changes the ranking.</p>
+<p>The analysis is design-based, as in Bojinov et al.: the outcomes are fixed numbers and only the assignment is random. For each design, world, carryover order and horizon (28, 56, 112 or 224 days) we draw 1,000 assignments and record what the estimator and both tests report.</p>
+<figure>
+<img src="https://raw.githubusercontent.com/Naitsabes1990CL/DesignBasedInferenceSimulationsStudies/develop/figures/post/t2_parameters.png" alt="Table of the simulation settings.">
+</figure>
+
+
+</body>
+</html>

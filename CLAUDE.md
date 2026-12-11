@@ -74,6 +74,7 @@ Type I error, power, days to 80 % power and MDE per design and world.
 ├── src/                   # Scripts and entrypoints
 │   ├── run_study.py       # python -m src.run_study [--pilot|--showcase]
 │   ├── make_figures.py    # python -m src.make_figures [--only 03 05]
+│   ├── build_medium.py    # python -m src.build_medium -> medium/post.html
 │   ├── smoke.py           # python -m src.smoke (one pass per layer)
 │   └── tests/             # Pytest suite (run: pytest src/tests)
 ├── conftest.py            # Puts the repo root on sys.path for tests

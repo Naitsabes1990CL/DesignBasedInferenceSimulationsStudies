@@ -355,3 +355,9 @@ C and H, with guidance for practitioners.
 for m = 0 / 1 / 2: SB-N 46 / 92 / 122; SB-P(g2) ≤ 28 / ≤ 28 / 55;
 SB-R(g2) ≤ 28 / 39 / 55. CR and CL never reach 80 % in 224 days.
 World H is within 4 days.
+
+**Revision (publishing).** Added `src/build_medium.py`. It joins the
+sections, unwraps the 72-character lines that Medium turned into
+breaks, turns each image and its italic caption into a figure, and
+writes `medium/post.html` (images from GitHub) and
+`medium/post_local.html` (local images) for copy-paste into Medium.
