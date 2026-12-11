@@ -403,3 +403,7 @@ without pointers to the original workspace.
 - `medium/09_guidance.md`: five steps behind the decision table
   (figure 07).
 - `medium/10_limits.md`: limits of the study and a link to the code.
+
+**Revision (trim).** Sections 3, 4 and 7 cut to their word budgets
+(440, 550 and 370 words of prose); every number later sections cite
+is kept.
