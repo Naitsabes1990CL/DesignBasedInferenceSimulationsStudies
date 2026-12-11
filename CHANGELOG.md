@@ -385,3 +385,13 @@ without pointers to the original workspace.
 - `medium/07_carryover.md`: days to 80 % power by m, the share
   1 - 0.5^(m+1) of a lingering effect a switchback captures, and how to
   choose m (figures N2 and 10b).
+
+## feature/medium-sections-5-6 — bias and days
+
+- `medium/05_bias.md`: share of the effect each design recovers by
+  channel, sampling distributions, root mean squared error, and why
+  bias breaks the interval but not the test of no effect (figures 03
+  and 04).
+- `medium/06_days.md`: power by experiment length, why complete and
+  cluster randomization stay flat, why the zoned switchbacks are
+  fastest, and the scorecard (figure 06, table T3).
