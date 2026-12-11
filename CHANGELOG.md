@@ -376,3 +376,12 @@ without pointers to the original workspace.
 - `src/build_medium.py`: image URLs now use the GitHub repository of
   the clone's `origin` remote (HTTPS or SSH), or `--repo owner/name`,
   so a fork's post points at the fork's figures.
+
+## feature/medium-sections-4-7 — estimators and carryover
+
+- `medium/04_estimators.md`: Bojinov schedule, window weights, the HT
+  estimator and why it is unbiased, the conservative z-test and the FRT
+  (figures N1 and 08).
+- `medium/07_carryover.md`: days to 80 % power by m, the share
+  1 - 0.5^(m+1) of a lingering effect a switchback captures, and how to
+  choose m (figures N2 and 10b).

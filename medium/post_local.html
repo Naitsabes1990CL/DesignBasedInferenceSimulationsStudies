@@ -78,6 +78,60 @@ figcaption { font-size: 15px; color: #6b6b6b; text-align: center; }
 <img src="../figures/post/t2_parameters.png" alt="Table of the simulation settings.">
 </figure>
 
+<h2>How Bojinov et al. estimate and test</h2>
+<p>The paper supplies three tools: a schedule of switch points, an estimator that uses only some of the days, and two tests. We apply the same three to all five designs. For the two designs that never switch, the schedule is a single draw at the start.</p>
+<h3>When to flip the coin</h3>
+<p>Suppose a switch keeps acting for m days. A day's outcome then depends on the last m + 1 assignments. To learn the effect we need days whose whole window of m + 1 days was treated, and days whose window was all control. Flip a coin every day and such windows are rare; flip coins seldom and there are few of them to learn from. Bojinov et al. settle this trade-off by minimizing the worst-case error of the estimator below. Their answer is to flip a coin every m days, with the first and last blocks 2m days long. Over 56 days that schedule gives 56 coins when m = 0, 54 when m = 1 and 26 when m = 2.</p>
+<h3>Which days count</h3>
+<figure>
+<img src="../figures/post/13_carryover_window.png" alt="One switchback over 28 days, showing which days the estimator uses.">
+<figcaption>Carryover m = 2. A day enters the estimate only if its last three days were all treated or all control; the number on it is its weight.</figcaption>
+</figure>
+
+<p>A day counts as treated if all of its last m + 1 days were treated, as control if all of them were control, and is dropped otherwise. Write π for the probability, under the design, that a day's window comes out all treated; by symmetry it is also the probability that it comes out all control. Each coin is fair and independent of the others, so a window governed by k coins comes out all treated with probability (1/2)^k. In the chart, windows under one coin have π = 1/2 and weight 2, and windows that straddle a switch point have π = 1/4 and weight 4.</p>
+<h3>The estimator</h3>
+<p>With N flights observed for T days, let A¹ be 1 when a flight's window ending on day t was all treated and 0 otherwise, and A⁰ the same for all control. The Horvitz-Thompson estimator is</p>
+<p>τ̂ = 1 / (N · (T − m)) · Σ Y · (A¹ / π¹ − A⁰ / π⁰),</p>
+<p>where the sum runs over every flight and every day after the first m, Y is that flight's outcome on that day, and π¹ and π⁰ are the window probabilities.</p>
+<p>Why does this centre on the effect? The outcomes are fixed numbers; only A¹ and A⁰ are random. Since A¹ equals 1 with probability π¹, the expected value of Y · A¹ / π¹ is the outcome the flight would have after m + 1 treated days, whatever π¹ is. The control term gives the outcome after m + 1 control days in the same way. Averaging the difference over flights and days gives the effect, so the estimator is unbiased without any model of the outcomes. The weights 1/π let the surviving days stand in for the dropped ones, and they have a price: a day with weight 4 adds four times its own noise. Section 7 comes back to this.</p>
+<p>What &quot;all treated&quot; means depends on the design. In the whole-network switchback it means the whole network, so the estimate centres on τ. In a zoned design it means the zone, and the neighbour leak of section 3 enters the result.</p>
+<h3>Two tests</h3>
+<p>The z-test needs the variance of τ̂. That variance contains products of a day's treated and control outcomes, which are never observed together, so it cannot be estimated. Bojinov et al. bound it from above, replacing the unobservable cross term with the inequality 2ab ≤ a² + b², and estimate the bound. The bound is conservative. At 56 days with m = 1, the average estimated standard error for SB-N is 0.30 against a true standard deviation of 0.21; for the pod and regional switchbacks it is 1.3 and 1.2 times the truth. With no effect, the z-test therefore rejects only 0.2 % to 1.9 % of the time for the three switchbacks, against the nominal 5 %, and it needs more days to detect a real effect: 162 for SB-N.</p>
+<p>The Fisher randomization test (FRT) needs no variance. It starts from the sharp null hypothesis that the rule changes nothing for any flight on any day. If that is true, every outcome would have been the same under any other assignment the design could have drawn. We can then redraw the assignment 999 times, recompute τ̂ on the same outcomes each time, and count how often a redraw lands at least as far from zero as the observed estimate. The p-value is</p>
+<p>p = (1 + number of redraws at least as extreme) / (1 + 999).</p>
+<p>The test is exact for any number of days, with no normal approximation and no variance bound.</p>
+<figure>
+<img src="../figures/post/08_frt_example.png" alt="Randomization distribution of one experiment with the observed estimate.">
+<figcaption>One pod-switchback experiment in world H: the estimate is 0.34 against a true effect of 0.47.</figcaption>
+</figure>
+
+<p>On that experiment the FRT gives p = 0.010 and the z-test p = 0.058, so at the 5 % level the FRT detects the effect and the z-test misses it. Across all replications, the FRT's false-positive rate stayed between 3.4 % and 6.2 % for every design that can reject, in both worlds. It also needs fewer days: 92 for SB-N instead of 162, 28 or fewer for SB-P(g2) instead of 44, and 39 for SB-R(g2) instead of 45. Testing each candidate effect and keeping the ones the FRT does not reject gives a confidence interval as well. Every result from here on uses the FRT.</p>
+<h2>Carryover changes the decision</h2>
+<p>So far m was a number we chose. In practice nobody knows how many days a fare change keeps moving bookings. That raises two questions: what does a longer carryover cost each design, and what happens when the true carryover outlasts the m we assumed?</p>
+<h3>The price of a longer memory</h3>
+<figure>
+<img src="../figures/post/14_days_by_carryover.png" alt="Days to 80% power against the carryover order m.">
+<figcaption>Days for the randomization test to detect an effect of 0.47 with 80 % probability.</figcaption>
+</figure>
+
+<p>Every switchback slows down as m grows. The whole-network switchback needs 46 days at m = 0, 92 at m = 1 and 122 at m = 2. The pod switchback needs 28 days or fewer up to m = 1 and 55 at m = 2; the regional switchback needs 28 or fewer, 39 and 55. World H is within 4 days of these numbers.</p>
+<p>A larger m costs a switchback in two ways. It leaves fewer coins (56, 54 and 26 over 56 days), and it drops more days after each switch, which pushes the weights of the surviving days up. The second cost explains the jump from m = 0 to m = 1, where the coin count barely moves yet SB-N's days double. With m = 0 every day is usable with weight 2. With m = 1 a day survives only if it agrees with the day before, which happens half the time, and most survivors carry weight 4. From m = 1 to m = 2 the coins halve, and the days rise again.</p>
+<p>The zoned switchbacks pay the same costs from a better starting point. The regional switchback has ten coins for every one of SB-N's, one per zone. The pod switchback compares two halves of the network on the same day, so a shock that hits the whole network cancels. Cluster and complete randomization never switch, so m only removes their first m days. They still never reach 80 % power within 224 days.</p>
+<h3>When the effect outlasts m</h3>
+<p>Now suppose the effect never stops but fades. In a second set of runs each flight's exposure to the rule builds up and decays day by day:</p>
+<p>exposure today = φ · exposure yesterday + (1 − φ) · w today,</p>
+<p>where w is 1 on treated days and 0 otherwise, and φ = 0.5. The outcome moves by θ times the exposure, plus the same noise as before. A day of treatment k days ago therefore still adds θ · (1 − φ) · φ^k today. Keep the rule on forever and these contributions sum to θ · (1 − φ) · (1 + φ + φ² + …), which is θ, because the geometric series sums to 1 / (1 − φ). That long-run effect is what the airline cares about.</p>
+<p>A switchback that assumes carryover m compares windows of m + 1 days, so it sees only the first m + 1 terms of that sum:</p>
+<p>θ · (1 − φ) · (1 + φ + … + φ^m) = θ · (1 − φ^(m+1)).</p>
+<p>The older terms come from earlier coins. On average they leave treated and control windows with similar histories, so they cancel from the comparison. The switchback therefore captures a share 1 − 0.5^(m+1) of the long-run effect: 50 % at m = 0, 75 % at m = 1 and 87.5 % at m = 2.</p>
+<figure>
+<img src="../figures/post/10b_truncation.png" alt="Share of a lingering effect captured against the assumed carryover m.">
+<figcaption>Autoregressive carryover with φ = 0.5. The dashed line is 1 − 0.5^(m+1).</figcaption>
+</figure>
+
+<p>The simulation follows the formula. SB-N captures 51 %, 74 % and 92 %, and the zoned switchbacks 49 %, 74 % and 88 to 89 %. The fixed design CL(g2) captures between 96 % and 99.5 %, because it observes the effect after it has fully built up, but it lacks the power to detect it. With m set too short, a switchback estimates a shorter-run effect, biased toward zero, and its test is valid for that smaller number.</p>
+<h3>Choosing m</h3>
+<p>Bojinov et al. show that when m is set too long, the estimator still centres on the effect and only precision suffers, while a value set too short changes what is estimated. Our numbers put a price on each side. Moving from m = 1 to m = 2 costs the pod switchback at least 27 more days (from 28 or fewer to 55) and cuts its truncation bias from 26 % to 12 %. For SB-N it costs 30 days (92 to 122) and cuts the bias from 26 % to 8 %. If effects may last for weeks, no switchback on this network sees them in full. Measuring the long-run effect would then take a design fixed in time with many clusters, and this network does not have enough of them to reach 80 % power.</p>
 
 </body>
 </html>
