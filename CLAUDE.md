@@ -43,21 +43,33 @@ Type I error, power, days to 80 % power and MDE per design and world.
 │   │   ├── metrics.py     # summarize: bias, SE ratio, rejection, coverage
 │   │   ├── power.py       # Type I error, power curves
 │   │   ├── sample_size.py # Required horizon T80, MDE
-│   │   └── scorecard.py   # Per-design scorecard and ranking
+│   │   ├── scorecard.py   # Per-design scorecard and ranking
+│   │   ├── decomposition.py  # Parts of tau captured / lost per design
+│   │   └── showcase.py    # One experiment with both tests, kept whole
 │   └── viz/               # Charts only; computes nothing
 │       ├── style.py       # Palette, design hues, rcParams
 │       ├── dgp_plots.py   # Network, ACF, series, carryover
 │       ├── design_plots.py     # Assignment grids
-│       └── benchmark_plots.py  # Power, bias, size, T80, MDE
+│       ├── benchmark_plots.py  # Power, bias, size, T80, MDE
+│       ├── profiles.py    # Post / paper output profiles, titles
+│       ├── export.py      # save_figure -> figures/post|paper
+│       ├── story_figures.py     # Figures 1-4: network to bias
+│       ├── result_figures.py    # Figures 5-7: trade-off, power, table
+│       └── technical_figures.py # Figures 8-12: tests and checks
 ├── notebooks/             # Step-by-step walkthroughs (illustration only)
 │   ├── 01_dgp_and_geometry.ipynb
 │   ├── 02_assignment_mechanisms.ipynb
 │   ├── 03_design_and_identifying_assumptions.ipynb
 │   ├── 04_estimators_and_standard_errors.ipynb
 │   └── 05_benchmark_and_takeaways.ipynb
+├── figures/               # Publication figures (versioned)
+│   ├── post/              # PNG for the Medium article
+│   ├── paper/             # PDF, Computer Modern, for the manuscript
+│   └── captions.md        # Captions and alt text, generated
 ├── references/            # Papers, study guides, Study_Spec.md
 ├── src/                   # Scripts and entrypoints
-│   ├── run_study.py       # python -m src.run_study [--pilot]
+│   ├── run_study.py       # python -m src.run_study [--pilot|--showcase]
+│   ├── make_figures.py    # python -m src.make_figures [--only 03 05]
 │   ├── smoke.py           # python -m src.smoke (one pass per layer)
 │   └── tests/             # Pytest suite (run: pytest src/tests)
 ├── conftest.py            # Puts the repo root on sys.path for tests

@@ -1,0 +1,62 @@
+"""Tests of the publication figures: decomposition, profiles, export."""
+
+import matplotlib
+
+matplotlib.use("Agg")
+
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+import pytest  # noqa: E402
+
+from logic.analysis import effect_decomposition  # noqa: E402
+from logic.viz.export import save_figure  # noqa: E402
+from logic.viz.profiles import (  # noqa: E402
+    PROFILES,
+    finish,
+    new_figure,
+    use_profile,
+)
+from logic.viz.result_figures import fig_decision_table  # noqa: E402
+
+
+def _row(design: str, n_blocks: int, x: float) -> dict:
+    """A minimal summary row for the decomposition."""
+    return {"design_name": design, "design": design, "n_blocks": n_blocks,
+            "crossing_share": x, "phi_route": 0.5, "phi_nbr": 0.05,
+            "n_flights": 100}
+
+
+def test_decomposition_matches_closed_form_bias():
+    rows = pd.DataFrame([_row("SB-N", 1, 0.0), _row("CR", 100, 1.0),
+                         _row("CL", 10, 0.45), _row("SB-R", 10, 0.45)])
+    out = effect_decomposition(rows).set_index("design_name")
+    assert out.loc["SB-N", "recovered"] == 1.0
+    cr = 1 - (0.55 * 100 / 99) / 1.55
+    assert out.loc["CR", "recovered"] == pytest.approx(cr)
+    assert out.loc["CL", "lost_neighbour"] == pytest.approx(
+        0.05 * 0.45 * 10 / 9)
+    assert out.loc["SB-R", "lost_neighbour"] == pytest.approx(0.05 * 0.45)
+    lost = out.filter(like="lost_").to_numpy()
+    size = out.filter(like="size_").to_numpy()
+    assert np.all(lost <= size + 1e-12)
+
+
+@pytest.mark.parametrize("name", list(PROFILES))
+def test_profiles_frame_and_export(name, tmp_path):
+    profile = use_profile(name)
+    fig, ax = new_figure(profile)
+    ax.plot([0, 1], [0, 1])
+    finish(fig, profile, "Title", r"A long subtitle with $\tau = 0.47$ "
+           "that has to wrap " * 4, "Source note.")
+    assert (len(fig.texts) > 0) == profile.framed
+    path = save_figure(fig, "probe", profile, folder=tmp_path)
+    suffix = ".pdf" if name == "paper" else ".png"
+    assert path.suffix == suffix and path.stat().st_size > 0
+
+
+def test_decision_table_draws_every_cell():
+    profile = use_profile("post")
+    rows = [("a situation", "SB-N", "what to expect")] * 3
+    fig = fig_decision_table(rows, profile)
+    texts = [t.get_text() for t in fig.axes[0].texts]
+    assert texts.count("SB-N") == 3
