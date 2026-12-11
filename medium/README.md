@@ -39,6 +39,7 @@ local image paths, for checking the layout before pushing.
 | 9 | `09_guidance.md` | Choosing a design | 350 (draft: 380) | F7 decision table |
 | 10 | `10_limits.md` | What this does not show; code | 150 (draft: 170) | none |
 | 11 | `11_acknowledgements.md` | Acknowledgements (Claude Code) | 50 (draft: 45) | none |
+| 12 | `12_sources.md` | Sources: Bojinov et al.; Battey and Edgar; From Sampling to Design | 120 | none |
 
 F = existing figure in `figures/post`; N = new figure; T = table image;
 E = equation image. F9 (Type I error) and F10a (autocorrelation) are
