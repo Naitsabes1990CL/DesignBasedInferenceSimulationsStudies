@@ -13,8 +13,10 @@ population-level difference in outcomes, which shaped the outcome model
 of section 3: a direct effect θ in the model, and the global effect τ
 the airline wants.
 
-Contreras, R., Marthe, G. and Orellana-Montini, S. (2026). From
-sampling to design: the econometrics of heavy-asset operations. Working
-paper. The design-based setup for networks where every asset is
-observed: a frozen finite population in which the only randomness is
-the assignment.
+Abadie, A., Athey, S., Imbens, G. W. and Wooldridge, J. M. (2020).
+Sampling-based versus design-based uncertainty in regression analysis.
+*Econometrica*, 88(1), 265-296.
+[doi:10.3982/ECTA12675](https://doi.org/10.3982/ECTA12675). The
+design-based view of uncertainty used throughout: every flight is
+observed, so the population is fixed and the only randomness is the
+assignment.
