@@ -36,6 +36,7 @@ python -m src.run_study --pilot     # 50 reps per cell (~2 min)
 python -m src.run_study --jobs 4    # full study, 1,000 reps (~1 h)
 python -m src.run_study --showcase  # replication-level rows, 5 cells
 python -m src.make_figures          # figures/post (PNG), figures/paper (PDF)
+python -m src.build_medium          # medium/post.html, to paste into Medium
 ```
 
 The full study writes `data/results/summary_A.csv`, `summary_B.csv`
