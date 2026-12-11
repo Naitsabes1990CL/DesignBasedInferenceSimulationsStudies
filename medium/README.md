@@ -20,8 +20,8 @@ captions and alt text in `figures/captions.md`.
 
 Run `python -m src.build_medium`, open `medium/post.html` in a browser,
 select all, copy and paste into a new Medium story. Images load from
-the public GitHub copies in `figures/post` (branch `develop` by
-default; `--branch main` after merging). `medium/post_local.html` uses
+the public GitHub copies in `figures/post` on `main` (pass
+`--branch` for another branch). `medium/post_local.html` uses
 local image paths, for checking the layout before pushing.
 
 ## Sections
