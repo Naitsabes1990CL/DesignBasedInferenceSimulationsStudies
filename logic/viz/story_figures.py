@@ -14,9 +14,8 @@ from matplotlib.patches import Patch
 
 from ..designs import ZONED_CODES, make_design
 from ..dgp.network import Network
-from ..dgp.partitions import Partition
 from .design_plots import plot_assignment
-from .dgp_plots import plot_network
+from .network_figure import fig_network  # noqa: F401  (figure 1)
 from .profiles import Profile, finish, new_figure
 from .style import (
     MUTED,
@@ -25,6 +24,7 @@ from .style import (
     SECONDARY_INK,
     SEQUENTIAL,
     design_color,
+    design_label,
     series_color,
 )
 
@@ -33,47 +33,13 @@ MAIN_DESIGNS: tuple[str, ...] = ("SB-N", "SB-P(g2)", "SB-R(g2)", "CL(g2)",
 """The five designs the story follows, unbiased first."""
 
 DESIGN_BLURBS: dict[str, str] = {
-    "CR": "half the flights, fixed for the whole experiment",
-    "CL": "half the zones of routes, fixed",
+    "CR": "half the flights, fixed",
+    "CL": "half the clusters of routes, fixed",
     "SB-N": "the whole network switches together",
-    "SB-P": "two pods of zones in opposite phase",
-    "SB-R": "each zone switches on its own coin",
+    "SB-P": "two pods of clusters in opposite phase",
+    "SB-R": "each cluster switches on its own coin",
 }
 """One line per design family, for figure 2."""
-
-
-def _note(ax, xy, text, xytext, profile, **kw) -> None:
-    """A text callout with a thin leader line, in secondary ink."""
-    ax.annotate(text, xy, xytext=xytext, textcoords="data",
-                fontsize=profile.font_size - 1, color=SECONDARY_INK,
-                arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7,
-                                shrinkA=2, shrinkB=2), **kw)
-
-
-def fig_network(network: Network, partition: Partition, profile: Profile):
-    """Figure 1: the hub-and-spoke network and its two spillovers."""
-    fig, ax = new_figure(profile, height=5.6 if profile.framed else 4.2)
-    plot_network(ax, network, partition, title="")
-    rows = np.arange(network.n_routes)[::-1].astype(float)
-    hub_y = rows.mean()
-    busiest = int(np.argmax(network.flights_per_route))
-    y = rows[busiest]
-    _note(ax, (1.1, (y + hub_y) / 2),
-          "same-route spillover:\nflights on one route are\nsubstitutes, "
-          r"$\varphi_{\mathrm{route}} = 0.5$",
-          (2.9, 15.0), profile, va="center")
-    _note(ax, (-0.28, rows[10] - 0.5),
-          "neighbour spillover:\nadjacent regions,\n"
-          r"$\varphi_{\mathrm{nbr}} = 0.05$",
-          (-3.1, 7.0), profile, va="center")
-    ax.set_xlim(-3.2, 5.6)
-    finish(fig, profile,
-           "A domestic network where treatment leaks",
-           "20 routes from one hub, ordered north to south. Line width is "
-           "the number of daily flights; grey bands are zones of two "
-           "routes.",
-           "Modelled on the Chilean domestic market; 100 flights in total.")
-    return fig
 
 
 def fig_designs(network: Network, profile: Profile, m: int = 1,
@@ -88,7 +54,8 @@ def fig_designs(network: Network, profile: Profile, m: int = 1,
                              g if code in ZONED_CODES else 1)
         path = design.draw(rng, 1)[0]
         plot_assignment(ax, design, path, getattr(design, "points", None))
-        ax.set_title(f"{design.name}: {DESIGN_BLURBS[code]}",
+        label = design_label(design.name, profile.full_names)
+        ax.set_title(f"{label}: {DESIGN_BLURBS[code]}",
                      fontsize=profile.font_size, loc="left")
         ax.set(ylabel="", xlabel="")
         ax.set_yticks([])
@@ -100,7 +67,7 @@ def fig_designs(network: Network, profile: Profile, m: int = 1,
                fontsize=profile.font_size - 2)
     finish(fig, profile, "Five ways to flip the coin",
            "One random assignment per design over 56 days. Rows are the "
-           "100 flights, north to south; dark lines mark zones.",
+           "100 flights, north to south; dark lines mark clusters.",
            "Triangles: days a switchback flips a new coin "
            r"(Bojinov et al., $m = 1$).")
     return fig
@@ -131,7 +98,8 @@ def fig_effect_decomposition(decomposition: pd.DataFrame,
         ax.annotate(f"{record['recovered']:.0%}",
                     (end + 0.03, row), va="center", color=PRIMARY_INK,
                     fontsize=profile.font_size)
-    ax.set_yticks(range(len(frame)), frame.index)
+    ax.set_yticks(range(len(frame)), [design_label(n, profile.full_names)
+                                      for n in frame.index])
     ax.invert_yaxis()
     ax.tick_params(axis="y", length=0)
     ax.spines["left"].set_visible(False)
@@ -165,7 +133,8 @@ def fig_sampling_distributions(showcase: pd.DataFrame, profile: Profile,
         ax.hist(estimates, bins=bins, color=design_color(name), lw=0)
         ax.axvline(tau, color=PRIMARY_INK, lw=1.2, ls="--")
         bias = (estimates.mean() - tau) / tau
-        label = f"{name}\nbias {bias:+.0%}, SD {estimates.std():.2f}"
+        label = (f"{design_label(name, profile.full_names)}\n"
+                 f"bias {bias:+.0%}, SD {estimates.std():.2f}")
         ax.text(0.99, 0.85, label, transform=ax.transAxes, ha="right",
                 va="top", fontsize=profile.font_size - 1, color=PRIMARY_INK)
         ax.set_yticks([])

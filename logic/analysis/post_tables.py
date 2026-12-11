@@ -20,26 +20,27 @@ from ..experiments.runner import RunSettings
 from .scorecard import design_scorecard
 
 MAIN: tuple[tuple[str, str], ...] = (
-    ("SB-N", "SB-N (Bojinov et al.)"), ("SB-P(g2)", "SB-P(g2)"),
-    ("SB-R(g2)", "SB-R(g2)"), ("CL(g2)", "CL(g2)"), ("CR", "CR"))
+    ("SB-N", "Whole-network switchback (Bojinov et al.)"),
+    ("SB-P(g2)", "Pod switchback"), ("SB-R(g2)", "Regional switchback"),
+    ("CL(g2)", "Cluster randomization"), ("CR", "Complete randomization"))
 """Design names in the article's order, with their display labels."""
 
 RANDOMIZES: dict[str, str] = {
     "CR": "each flight, once for the whole test",
-    "CL": "each zone of routes, once for the whole test",
+    "CL": "each cluster of routes, once for the whole test",
     "SB-N": "the whole network, at each switch point",
-    "SB-P": "the zones into two pods once; the pods flip in opposite "
-            "phase at each switch point",
-    "SB-R": "each zone on its own coin, at each switch point",
+    "SB-P": "the clusters into two pods once; the pods flip in "
+            "opposite phase at each switch point",
+    "SB-R": "each cluster on its own coin, at each switch point",
 }
 """What one coin flip decides, per design family."""
 
 ASSUMES: dict[str, str] = {
     "CR": "no interference between flights",
-    "CL": "no spillover between zones",
+    "CL": "no spillover between clusters",
     "SB-N": "carryover lasts at most m days",
-    "SB-P": "carryover at most m days; no spillover between zones",
-    "SB-R": "carryover at most m days; no spillover between zones",
+    "SB-P": "carryover at most m days; no spillover between clusters",
+    "SB-R": "carryover at most m days; no spillover between clusters",
 }
 """The identifying assumption, per design family."""
 
@@ -61,7 +62,7 @@ def design_table(network: Network, card: pd.DataFrame, m: int = 1,
         card: `design_scorecard` rows for the same ``m`` and horizon.
         m: Carryover order.
         n_periods: Horizon in days.
-        g: Zone size of the zoned designs.
+        g: Cluster size of the clustered designs.
 
     Returns:
         Display table, one row per main design.
@@ -114,7 +115,7 @@ def parameter_table(network: Network) -> pd.DataFrame:
          f"{FALLBACK_DECAY:g}^k"),
         ("Autocorrelation", f"AR(1,7), ρ₁ = {rho[0]:g}, ρ₇ = {rho[1]:g} "
          "(robustness runs only)"),
-        ("Zones", "g ∈ {" + ", ".join(map(str, PARTITIONS))
+        ("Clusters", "g ∈ {" + ", ".join(map(str, PARTITIONS))
          + "} neighbouring routes"),
         ("Monte Carlo", f"horizons {', '.join(map(str, HORIZONS))} days; "
          f"{run.n_reps:,} runs per cell; {run.n_bank} FRT redraws"),

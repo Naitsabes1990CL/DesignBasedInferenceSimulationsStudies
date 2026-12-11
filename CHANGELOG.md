@@ -407,3 +407,20 @@ without pointers to the original workspace.
 **Revision (trim).** Sections 3, 4 and 7 cut to their word budgets
 (440, 550 and 370 words of prose); every number later sections cite
 is kept.
+
+## feature/medium-clusters — clusters, full names, model, graph
+
+- Section 1 ends after introducing the five designs; the trade-off
+  chart and its bullets were removed.
+- Figure 1 is redrawn as a `networkx` graph (`logic/viz/
+  network_figure.py`): spokes on a north-south fan, routes sized by
+  flights, neighbour links that cross a cluster border in dark ink.
+  `networkx` added to `requirements.txt`.
+- New image E1 (`e1_model.png`, `logic/viz/equation_figures.py`): the
+  outcome model with every parameter read from the specs. Section 3
+  now explains the model in words and derives τ = 1.55θ from it.
+- "Zones" are "clusters" throughout the post and the post figures.
+- Design codes are spelled out in the post text and, through
+  `Profile.full_names` and `style.design_label`, in every post figure;
+  paper figures keep the codes.
+- New section 11 acknowledges the use of Claude Code.
