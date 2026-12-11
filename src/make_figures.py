@@ -29,9 +29,13 @@ from logic.analysis import (
 from logic.analysis.showcase import frt_example
 from logic.data_io import load
 from logic.dgp import build_world, make_partition
+from logic.analysis import post_tables as pt
+from logic.designs import make_design
+from logic.viz import carryover_figures as cf
 from logic.viz import result_figures as rf
 from logic.viz import story_figures as sf
 from logic.viz import technical_figures as tf
+from logic.viz.table_figures import fig_table
 from logic.viz.export import FIGURES_DIR, save_figure
 from logic.viz.profiles import Profile, use_profile
 
@@ -115,6 +119,32 @@ CAPTIONS: dict[str, tuple[str, str]] = {
         "Coverage of τ by the z and randomization intervals.",
         "Coverage is near 95% except CR (bias) and CL(g5)'s z interval "
         "(4 zones)."),
+    "13_carryover_window": (
+        "One whole-network switchback with carryover m = 2 over 28 days. "
+        "A day enters the estimate only if its last m + 1 days were all "
+        "treated or all control; numbers are the weights 1/π.",
+        "Two strips of day cells: the assignment, and below it the days "
+        "the estimator uses, with the two days after each switch "
+        "hatched as dropped."),
+    "14_days_by_carryover": (
+        "Days for the randomization test to reach 80% power at τ = 0.47 "
+        "against the carryover order m, world C.",
+        "SB-N rises from 46 to 92 to 122 days; the zoned switchbacks "
+        "need 28 days or fewer up to m = 1 and about 55 at m = 2; CR "
+        "and CL never get there."),
+    "t1_designs": (
+        "The five designs at m = 1, 56 days and zones of two routes.",
+        "A table of what each design randomizes, its independent coins, "
+        "its assumption and its expected bias."),
+    "t2_parameters": (
+        "Settings of the simulation.",
+        "A two-column table of the network, spillover, effect, noise, "
+        "carryover and Monte Carlo settings."),
+    "t3_scorecard": (
+        "Scorecard of the five designs in worlds C and H, randomization "
+        "test, m = 1.",
+        "A table showing near-identical false-positive rates, power and "
+        "days in the two worlds."),
 }
 """``stem: (caption, alt text)``."""
 
@@ -163,6 +193,48 @@ def _builders() -> dict[str, Callable[[Profile], object]]:
     }
 
 
+def _article_builders() -> dict[str, Callable[[Profile], object]]:
+    """The article's carryover figures (N1-N2) and tables (T1-T3)."""
+    a = load("summary_A")
+    net = build_world("C").network
+    card = design_scorecard(a, SCENARIO["world"], SCENARIO["m"],
+                            SCENARIO["n_periods"], THETA, test="frt")
+    window = make_design("SB-N", net, 2, 28)
+    path = window.draw(np.random.default_rng(3), 1)[0][0]
+    return {
+        "13_carryover_window": lambda p: cf.fig_carryover_window(
+            window, path, p),
+        "14_days_by_carryover": lambda p: cf.fig_days_by_carryover(
+            pt.days_by_carryover(a), p),
+        "t1_designs": lambda p: fig_table(
+            pt.design_table(net, card), p, "Five designs, five bets",
+            "What one coin flip decides, how many independent coins a "
+            "56-day test gets (m = 1, zones of 2 routes), and what each "
+            "design must assume.",
+            "Expected bias: exact closed form, % of the true effect.",
+            widths=(0.19, 0.30, 0.09, 0.27, 0.15)),
+        "t2_parameters": lambda p: fig_table(
+            pt.parameter_table(net), p, "The simulated airline",
+            "Every setting of the simulation.",
+            "Specification: references/Study_Spec.md in the repository.",
+            widths=(0.24, 0.76)),
+        "t3_scorecard": lambda p: fig_table(
+            pt.scorecard_table(a), p,
+            "Constant or heterogeneous effects: the same verdict",
+            r"Randomization test, carryover m = 1, $\tau = 0.47$. Each "
+            "cell shows world C / world H.",
+            "False positives at no effect, 1,000 runs (an exact 5% test "
+            "lands in 3.2-6.8%). Bias is the closed form, equal in both "
+            "worlds.",
+            widths=(0.21, 0.10, 0.21, 0.22, 0.26)),
+    }
+
+
+POST_ONLY = ("t",)
+"""Stem prefixes exported for the article only (tables are LaTeX in
+the paper)."""
+
+
 def build_all(profile: Profile, only: list[str] | None = None
               ) -> Iterator[tuple[str, object]]:
     """Yield ``(stem, figure)`` for every (or every selected) figure.
@@ -171,7 +243,10 @@ def build_all(profile: Profile, only: list[str] | None = None
         profile: The output profile, already applied.
         only: Stem prefixes to keep, e.g. ``["03", "05"]``.
     """
-    for stem, build in _builders().items():
+    builders = {**_builders(), **_article_builders()}
+    for stem, build in builders.items():
+        if profile.name == "paper" and stem.startswith(POST_ONLY):
+            continue
         if not only or any(stem.startswith(o) for o in only):
             yield stem, build(profile)
 

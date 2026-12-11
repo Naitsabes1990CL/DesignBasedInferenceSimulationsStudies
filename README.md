@@ -75,6 +75,7 @@ numbers use the Fisher randomization test.
 │   ├── viz/           # Chart style and plotting functions
 │   └── data_io.py     # CSV save/load for results
 ├── figures/           # Publication figures: post/ PNG, paper/ PDF
+├── medium/            # Medium article drafts, one file per section
 ├── notebooks/         # Five step-by-step walkthroughs, 01 to 05
 ├── references/        # Papers, study guides and the study spec
 ├── src/               # run_study.py, make_figures.py, smoke.py, tests/

@@ -6,8 +6,6 @@ recommends. Each ``fig_*`` function draws one figure for a `Profile`.
 
 from __future__ import annotations
 
-import textwrap
-
 import numpy as np
 import pandas as pd
 
@@ -21,6 +19,7 @@ from .style import (
     design_color,
 )
 from .story_figures import MAIN_DESIGNS
+from .table_figures import fig_table
 
 CEILING = 300.0
 """Where designs that never reach 80 % power are drawn (days)."""
@@ -30,7 +29,7 @@ TOLERANCE = 2.0
 
 DECISIONS: list[tuple[str, str, str]] = [
     ("Treatment spills over within routes and you can switch prices "
-     "daily", "SB-P(g2)", "bias under 2% of the effect; about 4 weeks to "
+     "daily", "SB-P(g2)", "bias under 2% of the effect; 4 weeks or less to "
      "detect it"),
     ("Same, but zones cannot be run in opposite phase", "SB-R(g2)",
      "bias under 2%; about 6 weeks"),
@@ -179,39 +178,15 @@ def _stack_end_labels(ax, ends, profile: Profile, gap: float = 0.085
 def fig_decision_table(rows: list[tuple[str, str, str]], profile: Profile):
     """Figure 7: which design for which situation, as a table image.
 
-    Medium has no tables, so the recommendations ship as an image. Each
-    cell is wrapped to its column; rows grow with their longest cell.
-
     Args:
         rows: ``(situation, design, what to expect)`` triples.
         profile: Output profile.
     """
-    header = ("If your situation is", "use", "and expect")
-    widths = (0.40, 0.17, 0.43)
-    size = profile.font_size - 2
-    chars = [int(w * profile.width * 72 / (0.62 * size)) - 2
-             for w in widths]
-    cells = [[textwrap.fill(text, n) for text, n in zip(row, chars)]
-             for row in rows]
-    heights = [max(c.count("\n") + 1 for c in row) + 0.8 for row in cells]
-    total = 1.6 + sum(heights)
-    fig, ax = new_figure(profile, height=0.9 + total * size / 72 * 1.25)
-    ax.axis("off")
-    ax.set(xlim=(0, 1), ylim=(total, 0))
-    xs = np.concatenate([[0], np.cumsum(widths)[:-1]])
-    for x, text in zip(xs, header):
-        ax.text(x, 0, text, fontweight="bold", va="top", fontsize=size,
-                color=PRIMARY_INK)
-    y = 1.6
-    for row, height in zip(cells, heights):
-        ax.axhline(y - 0.4, color=BASELINE, lw=0.8)
-        for col, (x, text) in enumerate(zip(xs, row)):
-            ax.text(x, y, text, va="top", fontsize=size,
-                    color=PRIMARY_INK if col == 1 else SECONDARY_INK,
-                    linespacing=1.25)
-        y += height
-    finish(fig, profile, "Choosing a design",
-           "Recommendations from the simulation, for a network like this "
-           "one.",
-           r"Days for $\tau = 0.47$ at carryover m = 1, randomization test.")
-    return fig
+    frame = pd.DataFrame(rows, columns=["If your situation is", "use",
+                                        "and expect"])
+    return fig_table(
+        frame, profile, "Choosing a design",
+        "Recommendations from the simulation, for a network like this "
+        "one.",
+        r"Days for $\tau = 0.47$ at carryover m = 1, randomization test.",
+        widths=(0.40, 0.17, 0.43), strong=1)

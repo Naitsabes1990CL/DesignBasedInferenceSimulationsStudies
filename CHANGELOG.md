@@ -327,3 +327,31 @@ the article and the paper.
   `logic/viz/result_figures.DECISIONS`, so notebooks import them from
   `logic/`. `make_figures` now takes the size band from
   `binomial_band`.
+
+## feature/medium — the Medium article
+
+**Objective.** Draft a Medium post that replicates Bojinov et al.'s
+switchback and benchmarks it against CR, CL, SB-P and SB-R, for worlds
+C and H, with guidance for practitioners.
+
+**Changes.**
+- `medium/README.md`: outline of ten sections with word budgets and
+  the figures and tables each one uses.
+- `medium/01_hook.md`, `02_designs.md`, `03_world.md`: first drafts.
+  Section 3 derives τ = 1.55 θ, CR's 64.2 % share and the zoned
+  designs' neighbour-spillover loss in words between the steps.
+- `logic/viz/carryover_figures.py`: N1 (`13_carryover_window`), one
+  switchback with the days the estimator keeps and their weights 1/π;
+  N2 (`14_days_by_carryover`), days to 80 % power against m.
+- `logic/viz/table_figures.py`: `fig_table` draws a table as an image
+  (Medium has no tables). The decision table (figure 7) now uses it.
+- `logic/analysis/post_tables.py`: T1 designs, T2 parameters (read from
+  the specs) and T3 scorecard (worlds C and H), plus
+  `days_by_carryover`. Tables are exported for the post only.
+- Decision table: SB-P(g2) now reads "4 weeks or less", matching its
+  "28 days or fewer".
+
+**Numbers (randomization test, τ = 0.47, world C).** Days to 80 % power
+for m = 0 / 1 / 2: SB-N 46 / 92 / 122; SB-P(g2) ≤ 28 / ≤ 28 / 55;
+SB-R(g2) ≤ 28 / 39 / 55. CR and CL never reach 80 % in 224 days.
+World H is within 4 days.
