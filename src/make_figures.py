@@ -32,6 +32,7 @@ from logic.dgp import build_world, make_partition
 from logic.analysis import post_tables as pt
 from logic.designs import make_design
 from logic.viz import carryover_figures as cf
+from logic.viz import equation_figures as ef
 from logic.viz import result_figures as rf
 from logic.viz import story_figures as sf
 from logic.viz import technical_figures as tf
@@ -47,47 +48,53 @@ THETA = 0.3
 
 CAPTIONS: dict[str, tuple[str, str]] = {
     "01_network": (
-        "The simulated network: 20 routes from a single hub, ordered north "
-        "to south, with 100 daily flights. Shading groups routes into "
-        "zones of two.",
-        "A hub with 20 spoke routes whose line widths show flight counts; "
-        "callouts explain same-route and neighbour spillover."),
+        "The simulated network as a graph: 20 spoke routes from a single "
+        "hub, north to south, with 100 daily flights. Grey bands group "
+        "routes into clusters of two; dark arcs are neighbour links that "
+        "cross a cluster border.",
+        "A hub with 20 spokes on a fan; node sizes show flight counts, "
+        "curved links join adjacent spokes, and callouts explain "
+        "same-route and neighbour spillover."),
     "02_designs": (
         "One random assignment of each design over 56 days. Rows are "
         "flights; colour is treatment. Triangles mark the days on which a "
         "switchback draws a new coin.",
-        "Five heat-map strips: two fixed in time (CR, CL) and three that "
+        "Five heat-map strips: two fixed in time (complete and cluster "
+        "randomization) and three that "
         "switch between treatment and control over days."),
     "03_effect_decomposition": (
         "Expected share of the global effect τ = θ(1 + 0.5 + 0.05) each "
         "design recovers, by channel. Hatched segments are lost to "
         "interference. Closed form; carryover m = 1.",
-        "Five horizontal bars. Randomizing flights (CR) loses the whole "
+        "Five horizontal bars. Complete randomization loses the whole "
         "same-route segment and recovers 64% of τ; the other designs "
         "recover 98-100%."),
     "04_sampling_distributions": (
         "Estimates from 1,000 simulated 56-day experiments per design. "
         "The dashed line is the true effect. World C, θ = 0.3, m = 1.",
-        "Five histograms. CR is centred a third below the truth; the "
-        "zoned switchbacks are centred on it and narrowest; CL(g2) is "
-        "widest."),
+        "Five histograms. Complete randomization is centred a third "
+        "below the truth; the clustered switchbacks are centred on it "
+        "and narrowest; cluster randomization is widest."),
     "05_tradeoff": (
         "Closed-form bias against the days needed for 80% power with the "
         "randomization test (τ = 0.47, m = 1). Designs at the top never "
         "reach 80% power within 224 days.",
-        "Scatter plot. Zoned switchbacks need 28-52 days with under 2% "
-        "bias (g = 1 is just over 3%); SB-N takes about 92 days; CR and "
-        "the fixed cluster designs never get there."),
+        "Scatter plot. Clustered switchbacks need 28-52 days with under "
+        "2% bias (g = 1 is just over 3%); the whole-network switchback "
+        "takes about 92 days; complete and cluster randomization never "
+        "get there."),
     "06_power_by_horizon": (
         "Power of the randomization test against experiment length for "
         "the five main designs (τ = 0.47, m = 1, world C).",
-        "Rising power curves; the zoned switchbacks cross 80% before day "
-        "56, SB-N near day 90, CR and CL stay low."),
+        "Rising power curves; the clustered switchbacks cross 80% before "
+        "day 56, the whole-network switchback near day 90, complete and "
+        "cluster randomization stay low."),
     "07_decision_table": (
         "Design recommendations from the simulation.",
         "A table matching situations to designs and expected costs."),
     "08_frt_example": (
-        "One SB-P(g2) experiment. The histogram shows the estimate under "
+        "One pod-switchback experiment. The histogram shows the "
+        "estimate under "
         "999 redrawn assignments; its orange tail beyond the observed "
         "estimate gives the randomization p-value. The curve is the "
         "normal reference of the z-test.",
@@ -110,7 +117,7 @@ CAPTIONS: dict[str, tuple[str, str]] = {
         "design captures, against the carryover order the analyst "
         "assumes. Dashed: 1 − 0.5^(m+1).",
         "Switchback shares rise from about 0.5 to 0.9 with m, along the "
-        "theory line; CL(g2) stays near 1."),
+        "theory line; cluster randomization stays near 1."),
     "11_se_check": (
         "Average estimated SE against the true SD of the estimate.",
         "Switchbacks lie above the diagonal, SB-N furthest; CR and the "
@@ -118,7 +125,7 @@ CAPTIONS: dict[str, tuple[str, str]] = {
     "12_coverage": (
         "Coverage of τ by the z and randomization intervals.",
         "Coverage is near 95% except CR (bias) and CL(g5)'s z interval "
-        "(4 zones)."),
+        "(4 clusters)."),
     "13_carryover_window": (
         "One whole-network switchback with carryover m = 2 over 28 days. "
         "A day enters the estimate only if its last m + 1 days were all "
@@ -129,13 +136,21 @@ CAPTIONS: dict[str, tuple[str, str]] = {
     "14_days_by_carryover": (
         "Days for the randomization test to reach 80% power at τ = 0.47 "
         "against the carryover order m, world C.",
-        "SB-N rises from 46 to 92 to 122 days; the zoned switchbacks "
-        "need 28 days or fewer up to m = 1 and about 55 at m = 2; CR "
-        "and CL never get there."),
+        "The whole-network switchback rises from 46 to 92 to 122 days; "
+        "the clustered switchbacks need 28 days or fewer up to m = 1 and "
+        "about 55 at m = 2; complete and cluster randomization never "
+        "get there."),
     "t1_designs": (
-        "The five designs at m = 1, 56 days and zones of two routes.",
+        "The five designs at m = 1, 56 days and clusters of two routes.",
         "A table of what each design randomizes, its independent coins, "
         "its assumption and its expected bias."),
+    "e1_model": (
+        "The outcome model of the simulation, with the value of every "
+        "parameter.",
+        "An equation for the outcome of a flight on a day: route, flight, "
+        "daily and noise terms plus the treatment, same-route and "
+        "neighbour effects spread over m + 1 days, followed by a list of "
+        "each symbol's meaning and distribution."),
     "t2_parameters": (
         "Settings of the simulation.",
         "A two-column table of the network, spillover, effect, noise, "
@@ -194,7 +209,8 @@ def _builders() -> dict[str, Callable[[Profile], object]]:
 
 
 def _article_builders() -> dict[str, Callable[[Profile], object]]:
-    """The article's carryover figures (N1-N2) and tables (T1-T3)."""
+    """The article's carryover figures (N1-N2), tables (T1-T3) and
+    model equation (E1)."""
     a = load("summary_A")
     net = build_world("C").network
     card = design_scorecard(a, SCENARIO["world"], SCENARIO["m"],
@@ -209,10 +225,16 @@ def _article_builders() -> dict[str, Callable[[Profile], object]]:
         "t1_designs": lambda p: fig_table(
             pt.design_table(net, card), p, "Five designs, five bets",
             "What one coin flip decides, how many independent coins a "
-            "56-day test gets (m = 1, zones of 2 routes), and what each "
+            "56-day test gets (m = 1, clusters of 2 routes), and what each "
             "design must assume.",
             "Expected bias: exact closed form, % of the true effect.",
             widths=(0.19, 0.30, 0.09, 0.27, 0.15)),
+        "e1_model": lambda p: ef.fig_equations(
+            *ef.model_lines(), p, "How the data are generated",
+            "Outcome of flight i on route r(i) on day t. Every term is "
+            "drawn once and frozen; only the assignment w is random.",
+            "Main runs. Robustness runs add AR(1,7) autocorrelation to "
+            "the two noise terms."),
         "t2_parameters": lambda p: fig_table(
             pt.parameter_table(net), p, "The simulated airline",
             "Every setting of the simulation.",
@@ -230,9 +252,9 @@ def _article_builders() -> dict[str, Callable[[Profile], object]]:
     }
 
 
-POST_ONLY = ("t",)
-"""Stem prefixes exported for the article only (tables are LaTeX in
-the paper)."""
+POST_ONLY = ("t", "e")
+"""Stem prefixes exported for the article only (tables and equations
+are LaTeX in the paper)."""
 
 
 def build_all(profile: Profile, only: list[str] | None = None

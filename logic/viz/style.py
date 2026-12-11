@@ -149,6 +149,38 @@ def design_color(name: str) -> str:
     return series_color(DESIGN_SLOTS[design_family(name)])
 
 
+DESIGN_NAMES: dict[str, str] = {
+    "CR": "Complete randomization",
+    "CL": "Cluster randomization",
+    "SB-N": "Whole-network switchback",
+    "SB-P": "Pod switchback",
+    "SB-R": "Regional switchback",
+}
+"""Spelled-out name per design family, for readers without the codes."""
+
+
+def design_label(name: str, full: bool = False, wrap: bool = False,
+                 default_g: int = 2) -> str:
+    """How a figure names a design (or design variant).
+
+    Args:
+        name: Design name, e.g. ``"SB-P(g2)"``.
+        full: Spell the family out; otherwise return ``name``.
+        wrap: Break a spelled-out name over two lines.
+        default_g: Cluster size left implicit in spelled-out names.
+
+    Returns:
+        ``"SB-P(g2)"`` -> ``"Pod switchback"`` and ``"SB-P(g5)"`` ->
+        ``"Pod switchback (g = 5)"`` when ``full``.
+    """
+    if not full:
+        return name
+    label = DESIGN_NAMES[design_family(name)]
+    if "(g" in name and not name.endswith(f"(g{default_g})"):
+        label += f" (g = {name.split('(g')[1].rstrip(')')})"
+    return label.replace(" ", "\n", 1) if wrap else label
+
+
 def label_end(
     ax, x, y, text: str, color: str, dx: float = 0.0,
     side: str = "right",

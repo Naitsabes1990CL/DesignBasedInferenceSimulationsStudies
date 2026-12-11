@@ -81,3 +81,45 @@ def test_fig_table_wraps_long_cells():
     long_cell = [t.get_text() for t in fig.axes[0].texts
                  if t.get_text().startswith("x")][0]
     assert long_cell.count("\n") >= 2
+
+
+def test_design_label_spells_out_codes_only_when_asked():
+    from logic.viz.style import design_label
+
+    assert design_label("SB-P(g2)") == "SB-P(g2)"
+    assert design_label("SB-P(g2)", full=True) == "Pod switchback"
+    assert design_label("CL(g5)", full=True) == ("Cluster randomization "
+                                                 "(g = 5)")
+    assert design_label("SB-N", full=True, wrap=True) == (
+        "Whole-network\nswitchback")
+    assert PROFILES["post"].full_names and not PROFILES["paper"].full_names
+
+
+def test_network_graph_has_routes_and_neighbour_links():
+    from logic.dgp import build_world, make_partition
+    from logic.viz.network_figure import HUB, fan_layout, network_graph
+
+    network = build_world("C").network
+    graph = network_graph(network, make_partition(network, 2))
+    kinds = [d["kind"] for _, _, d in graph.edges(data=True)]
+    assert kinds.count("route") == network.n_routes
+    assert kinds.count("neighbour") == network.n_routes - 1
+    crossing = [d["crossing"] for _, _, d in graph.edges(data=True)
+                if d["kind"] == "neighbour"]
+    # Reason: 10 clusters of two on a line have 9 borders.
+    assert sum(crossing) == 9
+    assert graph.degree(HUB) == network.n_routes
+    pos = fan_layout(network.n_routes)
+    assert pos[0][1] > 0 > pos[network.n_routes - 1][1]  # north on top
+
+
+def test_model_lines_read_the_specs():
+    from logic.viz.equation_figures import fig_equations, model_lines
+
+    equation, rows = model_lines()
+    meaning = dict(rows)
+    assert r"0.5^2" in meaning["flight level"]
+    assert r"1.55\,\theta" in meaning["global effect"]
+    assert "0.05" in equation[1]
+    fig = fig_equations(equation, rows, use_profile("post"), "T")
+    assert len(fig.axes[0].texts) == len(equation) + 2 * len(rows)
